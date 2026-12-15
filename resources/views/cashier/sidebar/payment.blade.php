@@ -27,7 +27,7 @@
                         </span>
                     </label>
                 @endforeach
-                @if (config('payments.card_enabled'))
+                @if (app(\App\Services\PosPaymentService::class)->cardEnabled())
                     <label class="payment-option col-span-2">
                         <input type="radio" name="payment_method" value="card" class="peer sr-only">
                         <span class="payment-option-card">

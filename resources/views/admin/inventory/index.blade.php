@@ -71,59 +71,48 @@
         $isFilterPanelOpen = $activeFilterCount > 0;
     @endphp
 
-    <div class="anim-enter-up min-h-screen w-full overflow-hidden bg-[#f8f8f8] lg:overflow-visible">
+    <div class="min-h-screen w-full overflow-hidden bg-[#f8f5f1] lg:overflow-visible">
         <div class="grid min-h-screen grid-cols-1 lg:grid-cols-12">
             @include('admin.sidebar.sidebar', [
                 'activeAdminMenu' => 'inventory',
                 'showFloatingAdminMenuButton' => false,
             ])
 
-            <main class="relative pb-4 sm:px-5 sm:pt-5 lg:col-span-9 lg:px-8 lg:pt-8 xl:col-span-10">
+            <main class="relative bg-[#f8f5f1] p-4 sm:p-6 lg:col-span-9 lg:p-7 xl:col-span-10">
                 @include('admin.partials.header')
 
-                <div class="pointer-events-none absolute inset-x-0 top-0 h-52"></div>
-                <section class="relative overflow-hidden xl:p-7">
-                    <div class="absolute -right-16 -top-16 h-44 w-44 "></div>
-                    <div class="absolute -bottom-16 -left-12 h-40 w-40"></div>
-
-                    <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
+                <section class="relative overflow-hidden">
+                    <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
                         <div>
-                            <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#b16231]">
-                                Inventory Workspace
+                            <p class="inline-flex items-center gap-1.5 rounded-full bg-[#fff1e6] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#b45309]">
+                                <x-icon name="wallet" class="h-3.5 w-3.5" />
+                                <span>Inventory Workspace</span>
                             </p>
-                            <h1 class="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-4xl">
-                                Inventory Management
+                            <h1 class="mt-2.5 text-2xl font-extrabold tracking-tight text-[#231b17] sm:text-3xl">
+                                Inventory &amp; Cashflow
                             </h1>
-                            <p class="mt-2 max-w-3xl text-sm text-slate-600">
-                                Monitor movement, review outgoing expenses, and keep every transaction organized in one
-                                clean dashboard. {{ $rangeLabel }}
-                                <span class="text-slate-400">({{ $startDate }} to {{ $endDate }})</span>
+                            <p class="mt-1 max-w-3xl text-sm text-[#7c6457]">
+                                តាមដានប្រាក់ចូលពីការលក់ និងកត់ត្រាប្រាក់ចំណាយ · {{ $rangeLabel }}
+                                <span class="text-[#9b8577]">({{ $startDate }} to {{ $endDate }})</span>
                             </p>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" data-inventory-filter-toggle aria-controls="admin-inventory-filter-panel"
                                 aria-expanded="false"
-                                class="inline-flex items-center gap-2 rounded-xl border border-[#eadfd7] bg-white px-3.5 py-2 text-sm font-semibold text-[#5f4b40] transition hover:bg-[#fff9f4]">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M3.75 6.75h16.5m-13.5 5.25h10.5m-7.5 5.25h4.5" />
-                                </svg>
-                                <span data-inventory-filter-toggle-label>
-                                    Filter
-                                </span>
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-[#e5d5c9] bg-white px-3.5 py-2 text-xs font-bold text-[#4f3a2f] transition-colors hover:bg-[#faf5f0]">
+                                <x-icon name="filter" class="h-3.5 w-3.5 text-[#8a7265]" />
+                                <span data-inventory-filter-toggle-label>Filter</span>
                                 @if ($activeFilterCount > 0)
-                                    <span
-                                        class="inline-flex min-w-5 items-center justify-center rounded-full bg-[#fff4ec] px-1.5 py-0.5 text-[10px] font-bold text-[#b16231]">
+                                    <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-[#fff1e6] px-1.5 py-0.5 text-[10px] font-bold text-[#b45309]">
                                         {{ $activeFilterCount }}
                                     </span>
                                 @endif
                             </button>
                             <button type="button" data-inventory-outgoing-toggle
                                 aria-expanded="{{ $isOutgoingFormVisible ? 'true' : 'false' }}"
-                                class="inline-flex items-center gap-2 rounded-xl border border-[#eadfd7] bg-white px-3.5 py-2 text-sm font-semibold text-[#5f4b40] transition hover:bg-[#fff9f4]">
-                                <span class="text-sm font-bold">+</span>
+                                class="inline-flex items-center gap-1.5 rounded-xl bg-[#231b17] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#3a2d26]">
+                                <x-icon name="plus" class="h-3.5 w-3.5" />
                                 <span data-inventory-outgoing-toggle-label>Add Outgoing</span>
                             </button>
                         </div>
@@ -203,12 +192,9 @@
                                 </h4>
                             </div>
                             <button type="button" data-inventory-filter-close
-                                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#ead8cb] bg-white text-[#5c4438] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#fff6f0] focus:outline-none focus:ring-2 focus:ring-[#f4a06b]/25"
+                                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#ead8cb] bg-white text-[#5c4438] shadow-2xs transition-colors hover:bg-[#fff6f0] focus:outline-none focus:ring-2 focus:ring-[#f4a06b]/25"
                                 aria-label="Close filter">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                                </svg>
+                                <x-icon name="x" class="h-4 w-4" />
                             </button>
                         </div>
                         <form method="GET" action="{{ route('admin.inventory.index') }}"
@@ -258,12 +244,14 @@
                             </label>
                             <div class="grid grid-cols-2 gap-3 pt-2">
                                 <a href="{{ route('admin.inventory.index') }}"
-                                    class="inline-flex h-[52px] items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:-translate-y-0.5 hover:bg-slate-50">
-                                    Reset
+                                    class="inline-flex h-[48px] items-center justify-center gap-2 rounded-xl border border-[#e5d5c9] bg-white px-4 text-sm font-bold text-[#5c4438] transition-colors hover:bg-[#faf5f0]">
+                                    <x-icon name="rotate-ccw" class="h-4 w-4" />
+                                    <span>Reset</span>
                                 </a>
                                 <button type="submit"
-                                    class="inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-[#2f241f] px-4 text-sm font-bold text-white shadow-[0_12px_22px_rgba(47,36,31,0.22)] transition hover:-translate-y-0.5 hover:bg-[#3c2f29]">
-                                    Apply
+                                    class="inline-flex h-[48px] items-center justify-center gap-2 rounded-xl bg-[#231b17] px-4 text-sm font-bold text-white transition-colors hover:bg-[#3a2d26]">
+                                    <x-icon name="check" class="h-4 w-4" />
+                                    <span>Apply</span>
                                 </button>
                             </div>
                         </form>
@@ -272,7 +260,7 @@
 
                 <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <article
-                        class="anim-pop group h-full sm:min-h-50 rounded-[26px] border border-orange-100 bg-gradient-to-br from-orange-50 to-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                        class="h-full rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs">
                         <div class="flex items-start justify-between gap-3">
                             <div>
                                 <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Total Movement
@@ -283,18 +271,14 @@
                                 </p>
                             </div>
                             <span
-                                class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M3.75 6.75h16.5m-13.5 5.25h10.5m-10.5 5.25h6" />
-                                </svg>
+                                class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#f5efe9] text-[#5c4438]">
+                                <x-icon name="bar-chart-3" class="h-5 w-5" />
                             </span>
                         </div>
                     </article>
 
                     <article
-                        class="anim-pop group h-full sm:min-h-50 rounded-[26px] border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                        class="h-full rounded-2xl border border-emerald-200/80 bg-emerald-50/35 p-5 shadow-2xs">
                         <div class="flex items-start justify-between gap-3">
                             <div>
                                 <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700">Income</p>
@@ -304,17 +288,14 @@
                                     {{ number_format($incomeShare, 1) }}% of flow</p>
                             </div>
                             <span
-                                class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-5-5 5 5 5-5" />
-                                </svg>
+                                class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                                <x-icon name="arrow-down-left" class="h-5 w-5" />
                             </span>
                         </div>
                     </article>
 
                     <article
-                        class="anim-pop group h-full sm:min-h-50 rounded-[26px] border border-orange-100 bg-gradient-to-br from-orange-50 to-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                        class="h-full rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs">
                         <div class="flex items-start justify-between gap-3">
                             <div>
                                 <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-orange-700">Outgoings</p>
@@ -324,17 +305,14 @@
                                     {{ number_format($outgoingShare, 1) }}% of flow</p>
                             </div>
                             <span
-                                class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-700">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-5 5 5-5 5 5" />
-                                </svg>
+                                class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#fff3e8] text-[#b45309]">
+                                <x-icon name="arrow-up-right" class="h-5 w-5" />
                             </span>
                         </div>
                     </article>
 
                     <article
-                        class="anim-pop group h-full sm:min-h-50 rounded-[26px] border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                        class="h-full rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs">
                         <div class="flex items-start justify-between gap-3">
                             <div>
                                 <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-violet-700">Net Balance
@@ -347,12 +325,8 @@
                                     ${{ number_format($todayMovement, 2) }}</p>
                             </div>
                             <span
-                                class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M4.5 12h15m-7.5-7.5 7.5 7.5-7.5 7.5" />
-                                </svg>
+                                class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+                                <x-icon name="wallet" class="h-5 w-5" />
                             </span>
                         </div>
                     </article>
@@ -360,7 +334,7 @@
 
                 <section class="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-12">
                     <article
-                        class="overflow-hidden rounded-[30px] border border-white/60 bg-white/90 shadow-[0_18px_50px_-24px_rgba(15,23,42,0.22)] xl:col-span-9">
+                        class="overflow-hidden rounded-2xl border border-[#e8dbd0] bg-white shadow-2xs xl:col-span-9">
                         <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
                             <div>
                                 <h2 class="text-lg font-black text-slate-900">Inventory Status Overview</h2>
@@ -397,8 +371,13 @@
                                             <td class="px-4 py-4 font-bold text-slate-900">{{ $entry['reference'] }}</td>
                                             <td class="px-4 py-4">
                                                 <span
-                                                    class="inline-flex rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] {{ $isIncome ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700' }}">
-                                                    {{ $isIncome ? 'Income' : 'Outgoing' }}
+                                                    class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] {{ $isIncome ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700' }}">
+                                                    @if ($isIncome)
+                                                        <x-icon name="arrow-down-left" class="h-3 w-3" />
+                                                    @else
+                                                        <x-icon name="arrow-up-right" class="h-3 w-3" />
+                                                    @endif
+                                                    <span>{{ $isIncome ? 'Income' : 'Outgoing' }}</span>
                                                 </span>
                                             </td>
                                             <td class="px-4 py-4 text-slate-600">{{ $entry['payment_method'] }}</td>
@@ -443,7 +422,7 @@
                     </article>
 
                     <article
-                        class="rounded-[30px] border border-white/60 bg-white/90 p-5 shadow-[0_18px_50px_-24px_rgba(15,23,42,0.22)] xl:col-span-3">
+                        class="rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs xl:col-span-3">
                         <div class="flex items-center justify-between">
                             <div>
                                 <h2 class="text-lg font-black text-slate-900">Distribution</h2>
@@ -490,7 +469,7 @@
                 <section class="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-12">
                     <form method="POST" action="{{ route('admin.inventory.store') }}" data-inventory-outgoing-panel
                         @class([
-                            'rounded-[30px] border border-white/60 bg-white/90 p-6 shadow-[0_18px_50px_-24px_rgba(15,23,42,0.22)] xl:col-span-5',
+                            'rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs xl:col-span-5',
                             'hidden' => !$isOutgoingFormVisible,
                         ])>
                         @csrf

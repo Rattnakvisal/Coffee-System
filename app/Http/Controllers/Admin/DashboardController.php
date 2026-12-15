@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CashierAttendance;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
@@ -258,8 +259,80 @@ class DashboardController extends Controller
                 ->get();
         }
 
+        $dailySales = [
+            'today_total' => 0.0,
+            'today_count' => 0,
+            'yesterday_total' => 0.0,
+            'growth' => $this->growthLabel(0, 0, 'vs yesterday'),
+            'cash_total_usd' => 0.0,
+            'cash_usd' => 0.0,
+            'cash_khr' => 0,
+            'cash_count' => 0,
+            'khqr_total_usd' => 0.0,
+            'khqr_usd' => 0.0,
+            'khqr_khr' => 0,
+            'khqr_count' => 0,
+            'card_total_usd' => 0.0,
+            'card_count' => 0,
+        ];
+        $topSellingDrinks = collect();
+
+        if (Schema::hasTable('orders')) {
+            $orderDateCol = Schema::hasColumn('orders', 'placed_at') ? 'placed_at' : 'created_at';
+            $todayOrders = Order::query()
+                ->whereDate($orderDateCol, $today->toDateString())
+                ->whereRaw("LOWER(COALESCE(status, 'completed')) != 'voided'")
+                ->get(['total', 'payment_method', 'payment_details']);
+
+            $yesterdayTotal = (float) Order::query()
+                ->whereDate($orderDateCol, $today->copy()->subDay()->toDateString())
+                ->whereRaw("LOWER(COALESCE(status, 'completed')) != 'voided'")
+                ->sum('total');
+
+            $dailySales['today_total'] = (float) $todayOrders->sum('total');
+            $dailySales['today_count'] = $todayOrders->count();
+            $dailySales['yesterday_total'] = $yesterdayTotal;
+            $dailySales['growth'] = $this->growthLabel($dailySales['today_total'], $yesterdayTotal, 'vs yesterday');
+
+            foreach ($todayOrders as $ord) {
+                $method = strtolower((string) ($ord->payment_method ?? 'cash'));
+                $details = is_array($ord->payment_details) ? $ord->payment_details : [];
+                $ordTotal = (float) ($ord->total ?? 0);
+
+                if ($method === 'qr') {
+                    $dailySales['khqr_count']++;
+                    $dailySales['khqr_total_usd'] += $ordTotal;
+                    if (strtoupper((string) ($details['currency'] ?? 'USD')) === 'KHR') {
+                        $dailySales['khqr_khr'] += (int) ($details['paid_amount'] ?? 0);
+                    } else {
+                        $dailySales['khqr_usd'] += (float) ($details['paid_amount'] ?? $ordTotal);
+                    }
+                } elseif ($method === 'card') {
+                    $dailySales['card_count']++;
+                    $dailySales['card_total_usd'] += $ordTotal;
+                } else {
+                    $dailySales['cash_count']++;
+                    $dailySales['cash_total_usd'] += $ordTotal;
+                    $dailySales['cash_usd'] += (float) ($details['cash_usd'] ?? $ordTotal);
+                    $dailySales['cash_khr'] += (int) ($details['cash_khr'] ?? 0);
+                }
+            }
+
+            if (Schema::hasTable('order_items')) {
+                $topSellingDrinks = OrderItem::query()
+                    ->join('orders', 'orders.id', '=', 'order_items.order_id')
+                    ->whereRaw("LOWER(COALESCE(orders.status, 'completed')) != 'voided'")
+                    ->selectRaw('order_items.product_name as name, SUM(order_items.qty) as total_qty, SUM(order_items.line_total) as total_sales')
+                    ->groupBy('order_items.product_name')
+                    ->orderByDesc('total_qty')
+                    ->limit(5)
+                    ->get();
+            }
+        }
+
         $searchSuggestions = collect([
             ['label' => 'Dashboard', 'value' => 'dashboard', 'type' => 'Shortcut', 'meta' => 'Overview'],
+            ['label' => 'Orders', 'value' => 'orders', 'type' => 'Shortcut', 'meta' => 'Manage orders & refunds'],
             ['label' => 'Products', 'value' => 'products', 'type' => 'Shortcut', 'meta' => 'Manage products'],
             ['label' => 'Categories', 'value' => 'categories', 'type' => 'Shortcut', 'meta' => 'Manage categories'],
             ['label' => 'Users', 'value' => 'users', 'type' => 'Shortcut', 'meta' => 'Manage staff'],
@@ -352,6 +425,8 @@ class DashboardController extends Controller
             'attendanceRows' => $attendanceRows,
             'orderAlert' => $orderAlert,
             'orderNotifications' => $orderNotifications,
+            'dailySales' => $dailySales,
+            'topSellingDrinks' => $topSellingDrinks,
         ]);
     }
 
@@ -452,6 +527,7 @@ class DashboardController extends Controller
 
         $keywordMap = [
             'admin.index' => ['dashboard', 'home', 'overview', 'cashflow', 'money in', 'money out', 'finance'],
+            'admin.orders.index' => ['order', 'orders', 'void', 'refund', 'receipt'],
             'admin.inventory.index' => ['inventory', 'inventory detail', 'income', 'outgoing', 'expense', 'ledger'],
             'admin.products.index' => ['product', 'products', 'item', 'items', 'menu'],
             'admin.categories.index' => ['category', 'categories'],

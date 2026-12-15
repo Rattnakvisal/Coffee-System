@@ -368,11 +368,6 @@
 }
 
 .dashboard-progress-bar {
-    width: 0;
-    transition: width 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.dashboard-progress-bar.is-visible {
     width: var(--progress-width, 0%);
 }
 
@@ -717,5 +712,91 @@
 
 .khqr-modal-card {
     animation: none;
+}
+
+/* BrewLab Café SweetAlert2 Theme */
+.swal2-container {
+    z-index: 120 !important;
+    font-family: var(--font-sans) !important;
+}
+
+.brewlab-swal-popup {
+    width: min(410px, calc(100vw - 2rem)) !important;
+    border-radius: 24px !important;
+    border: 1px solid #e8dbd0 !important;
+    background: #ffffff !important;
+    padding: 1.5rem 1.5rem 1.35rem !important;
+    box-shadow: 0 24px 60px -20px rgba(28, 20, 16, 0.35) !important;
+}
+
+.brewlab-swal-title {
+    font-family: var(--font-sans) !important;
+    font-size: 1.2rem !important;
+    font-weight: 800 !important;
+    color: #231b17 !important;
+    padding-top: 0.4rem !important;
+    line-height: 1.4 !important;
+}
+
+.brewlab-swal-body {
+    font-family: var(--font-sans) !important;
+    margin: 0.5rem 0 0 !important;
+    padding: 0 !important;
+    color: #5c4438 !important;
+    line-height: 1.55 !important;
+}
+
+.brewlab-swal-actions {
+    width: 100% !important;
+    margin-top: 1.25rem !important;
+    gap: 0.5rem !important;
+}
+
+.brewlab-swal-btn {
+    flex: 1 1 auto;
+    border-radius: 12px;
+    padding: 0.72rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.brewlab-swal-btn--primary {
+    background: #231b17;
+    color: #ffffff;
+}
+
+.brewlab-swal-btn--primary:hover {
+    background: #3a2d26;
+}
+
+.brewlab-swal-btn--success {
+    background: #059669;
+    color: #ffffff;
+}
+
+.brewlab-swal-btn--success:hover {
+    background: #047857;
+}
+
+.brewlab-swal-btn--danger {
+    background: #d91f2a;
+    color: #ffffff;
+}
+
+.brewlab-swal-btn--danger:hover {
+    background: #b91c1c;
+}
+
+.brewlab-swal-btn--secondary {
+    border: 1px solid #e3d4c8;
+    background: #ffffff;
+    color: #5c4438;
+}
+
+.brewlab-swal-btn--secondary:hover {
+    background: #faf5f0;
+    color: #231b17;
 }
 

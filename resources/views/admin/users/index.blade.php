@@ -1,41 +1,41 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="anim-enter-up w-full min-h-screen overflow-hidden lg:overflow-visible bg-white/85">
+    <div class="w-full min-h-screen overflow-hidden bg-[#f8f5f1] lg:overflow-visible">
         <div class="grid min-h-screen grid-cols-1 lg:grid-cols-12">
             @include('admin.sidebar.sidebar', [
                 'activeAdminMenu' => 'users',
                 'showFloatingAdminMenuButton' => false,
             ])
-            <main class="anim-enter-right bg-[#f8f8f8] p-3 pt-4 sm:p-5 sm:pt-5 lg:col-span-9 lg:p-8 lg:pt-8 xl:col-span-10">
+            <main class="bg-[#f8f5f1] p-4 sm:p-6 lg:col-span-9 lg:p-7 xl:col-span-10">
                 @include('admin.partials.header')
 
-                <div class="anim-enter-up anim-delay-100 mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <p
-                            class="inline-flex items-center gap-2 rounded-full bg-[#ffe7d5] px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#b16231]">
-                            <span class="h-2 w-2 rounded-full bg-[#f4a06b]"></span>
-                            Admin Panel
+                        <p class="inline-flex items-center gap-1.5 rounded-full bg-[#fff1e6] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#b45309]">
+                            <x-icon name="users" class="h-3.5 w-3.5" />
+                            <span>Team &amp; Roles</span>
                         </p>
-                        <h1 class="mt-3 text-3xl font-black text-[#2f241f]">User Management</h1>
-                        <p class="mt-1 text-sm text-slate-500">Create and manage team members for admin and cashier roles.
-                        </p>
+                        <h1 class="mt-2.5 text-2xl font-extrabold tracking-tight text-[#231b17] sm:text-3xl">User Management</h1>
+                        <p class="mt-1 text-sm text-[#7c6457]">បង្កើត និងគ្រប់គ្រងគណនីបុគ្គលិក Admin និង Cashier។</p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2.5">
                         <a href="{{ route('admin.index') }}"
-                            class="anim-pop anim-delay-200 inline-flex items-center gap-2 rounded-xl border border-[#edd5c4] bg-white px-4 py-2 text-sm font-semibold text-[#7a5c4e] transition hover:bg-[#fff6f0]">
-                            Back to dashboard
+                            class="inline-flex items-center gap-1.5 rounded-xl border border-[#e5d5c9] bg-white px-4 py-2.5 text-xs font-bold text-[#4f3a2f] transition-colors hover:bg-[#faf5f0]">
+                            <x-icon name="arrow-left" class="h-3.5 w-3.5 text-[#8a7265]" />
+                            <span>Dashboard</span>
                         </a>
                         <button type="button"
-                            class="js-open-add-user anim-pop inline-flex items-center gap-2 rounded-xl bg-[#f4a06b] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-105">
-                            Add Member
+                            class="js-open-add-user inline-flex items-center gap-1.5 rounded-xl bg-[#231b17] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#3a2d26]">
+                            <x-icon name="user-plus" class="h-3.5 w-3.5" />
+                            <span>Add Member</span>
                         </button>
                     </div>
                 </div>
 
                 @if ($errors->any())
-                    <div class="anim-pop mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
                         Please check the form and try again.
                     </div>
                 @endif
@@ -141,22 +141,38 @@
                         </form>
                     </template>
 
-                    <section
-                        class="anim-enter-up anim-delay-300 rounded-3xl border border-[#f0e3da] bg-white p-5 xl:col-span-3">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <h2 class="text-xl font-bold text-[#2f241f]">Team Members</h2>
+                    <section class="overflow-hidden rounded-2xl border border-[#e8dbd0] bg-white shadow-2xs xl:col-span-3">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0e4db] px-5 py-4 sm:px-6">
+                            <div class="flex items-center gap-2.5">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+                                    <x-icon name="users" class="h-4 w-4" />
+                                </span>
+                                <div>
+                                    <h2 class="text-base font-extrabold text-[#231b17]">Team Members</h2>
+                                    <p class="text-xs text-[#8a7265]">{{ number_format($users->total()) }} {{ Str::plural('member', $users->total()) }}</p>
+                                </div>
+                            </div>
                             <form id="user-search-form" method="GET" action="{{ route('admin.users.index') }}"
                                 class="relative w-full max-w-sm">
+                                <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[#9b8274]">
+                                    <x-icon name="search" class="h-4 w-4" />
+                                </span>
                                 <input id="user-search-input" type="text" name="search" value="{{ $search }}"
                                     autocomplete="off" placeholder="Search by name or email..."
-                                    class="w-full rounded-xl border border-[#e9d8cc] bg-[#fffaf6] px-4 py-2.5 pr-40 text-sm outline-none transition focus:border-[#f4a06b] focus:ring-2 focus:ring-[#f4a06b]/20">
-                                <div class="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+                                    class="w-full rounded-xl border border-[#e3d4c8] bg-[#fcfaf8] py-2.5 pl-10 pr-36 text-xs font-medium text-[#231b17] outline-none transition-colors focus:border-[#b45309] focus:bg-white">
+                                <div class="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
                                     @if ($search !== '')
                                         <a href="{{ route('admin.users.index') }}"
-                                            class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100">Clear</a>
+                                            class="inline-flex items-center gap-1 rounded-lg border border-[#e5d5c9] bg-white px-2.5 py-1.5 text-xs font-bold text-[#5c4438] transition-colors hover:bg-[#faf5f0]">
+                                            <x-icon name="x" class="h-3 w-3" />
+                                            <span>Clear</span>
+                                        </a>
                                     @endif
                                     <button type="submit"
-                                        class="rounded-lg bg-[#f4a06b] px-3 py-1.5 text-xs font-semibold text-white">Search</button>
+                                        class="inline-flex items-center gap-1 rounded-lg bg-[#231b17] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#3a2d26]">
+                                        <x-icon name="search" class="h-3 w-3" />
+                                        <span>Search</span>
+                                    </button>
                                 </div>
                                 <div id="user-search-suggestions"
                                     class="absolute z-20 mt-2 hidden w-full overflow-hidden rounded-xl border border-[#ecd9cc] bg-white shadow-lg">
@@ -164,19 +180,19 @@
                             </form>
                         </div>
 
-                        <div class="mt-5 overflow-x-auto">
-                            <table class="w-full min-w-[740px] text-left text-sm">
-                                <thead>
-                                    <tr class="border-b border-slate-200 text-[#7b5e50]">
-                                        <th class="pb-3 font-semibold">Profile</th>
-                                        <th class="pb-3 font-semibold">Email</th>
-                                        <th class="pb-3 font-semibold">Role</th>
-                                        <th class="pb-3 font-semibold">Created By</th>
-                                        <th class="pb-3 font-semibold">Joined</th>
-                                        <th class="pb-3 text-right font-semibold">Actions</th>
+                        <div class="coffee-table-scroll overflow-x-auto">
+                            <table class="w-full min-w-[780px] text-left text-sm">
+                                <thead class="border-b border-[#efe3da] bg-[#faf7f4] text-[11px] font-bold uppercase tracking-wider text-[#7c6457]">
+                                    <tr>
+                                        <th class="px-5 py-3.5">Profile</th>
+                                        <th class="px-4 py-3.5">Email</th>
+                                        <th class="px-4 py-3.5">Role</th>
+                                        <th class="px-4 py-3.5">Created By</th>
+                                        <th class="px-4 py-3.5">Joined</th>
+                                        <th class="px-5 py-3.5 text-right">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody class="divide-y divide-[#f2e7df]">
                                     @forelse ($users as $member)
                                         @php
                                             $memberDisplayName = trim((string) ($member->first_name ?? '') . ' ' . (string) ($member->last_name ?? ''));
@@ -203,39 +219,47 @@
                                                 $createdByName !== ''
                                                     ? $createdByName
                                                     : (string) ($member->creator?->name ?? 'System');
+                                            $isAdminRole = strtolower((string) ($member->role?->name ?? '')) === 'admin';
                                         @endphp
-                                        <tr class="border-b border-slate-100 anim-pop anim-stagger"
-                                            style="--stagger: {{ $loop->index + 1 }};">
-                                            <td class="py-3.5">
+                                        <tr class="align-middle transition-colors hover:bg-[#fcfaf8]">
+                                            <td class="px-5 py-4">
                                                 <div class="flex items-center gap-3">
                                                     @if ($memberAvatarUrl)
                                                         <img src="{{ $memberAvatarUrl }}" alt="{{ $memberDisplayName }}"
-                                                            class="h-11 w-11 rounded-xl object-cover ring-1 ring-black/5">
+                                                            class="h-10 w-10 shrink-0 rounded-xl object-cover ring-1 ring-[#eadfd7]">
                                                     @else
                                                         <span
-                                                            class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#2f241f] text-sm font-bold text-white">{{ $memberInitials }}</span>
+                                                            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#231b17] text-xs font-bold text-white">{{ $memberInitials }}</span>
                                                     @endif
-                                                    <div>
-                                                        <p class="font-semibold text-[#2f241f]">{{ $memberDisplayName }}</p>
-                                                        <p class="text-xs text-slate-500">{{ $member->phone ?: 'No phone' }}
+                                                    <div class="min-w-0">
+                                                        <p class="truncate font-bold text-[#231b17]">{{ $memberDisplayName }}</p>
+                                                        <p class="text-xs text-[#8a7265]">{{ $member->phone ?: 'No phone' }}
                                                         </p>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td class="py-3.5 text-slate-600">{{ $member->email }}</td>
-                                            <td class="py-3.5">
-                                                <span
-                                                    class="rounded-full bg-[#ffe7d5] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[#b16231]">
-                                                    {{ str($member->role?->name ?? 'N/A')->headline() }}
+                                            <td class="px-4 py-4 text-xs text-[#5c4438]">{{ $member->email }}</td>
+                                            <td class="px-4 py-4">
+                                                <span @class([
+                                                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide',
+                                                    'border border-[#f2d4be] bg-[#fff3e8] text-[#b45309]' => $isAdminRole,
+                                                    'border border-sky-200 bg-sky-50 text-sky-700' => !$isAdminRole,
+                                                ])>
+                                                    @if ($isAdminRole)
+                                                        <x-icon name="shield" class="h-3 w-3" />
+                                                    @else
+                                                        <x-icon name="user" class="h-3 w-3" />
+                                                    @endif
+                                                    <span>{{ str($member->role?->name ?? 'N/A')->headline() }}</span>
                                                 </span>
                                             </td>
-                                            <td class="py-3.5 text-slate-600">{{ $createdByName }}</td>
-                                            <td class="py-3.5 text-slate-500">
+                                            <td class="px-4 py-4 text-xs font-medium text-[#5c4438]">{{ $createdByName }}</td>
+                                            <td class="px-4 py-4 text-xs tabular-nums text-[#8a7265]">
                                                 {{ optional($member->created_at)->format('M d, Y') }}</td>
-                                            <td class="py-3.5">
+                                            <td class="px-5 py-4">
                                                 <div class="flex items-center justify-end gap-2">
                                                     <button type="button"
-                                                        class="js-edit-trigger rounded-lg border border-[#edd5c4] bg-white px-3 py-1.5 text-xs font-semibold text-[#7a5c4e] transition hover:bg-[#fff6f0]"
+                                                        class="js-edit-trigger inline-flex items-center gap-1.5 rounded-lg border border-[#e5d5c9] bg-white px-3 py-1.5 text-xs font-bold text-[#5c4438] transition-colors hover:bg-[#faf5f0]"
                                                         data-update-url="{{ route('admin.users.update', $member) }}"
                                                         data-first-name="{{ $memberFirstNameForForm }}"
                                                         data-last-name="{{ $memberLastNameForForm }}"
@@ -244,7 +268,8 @@
                                                         data-gender="{{ $member->gender }}"
                                                         data-role-id="{{ $member->role_id }}"
                                                         data-avatar-url="{{ $memberAvatarUrl }}">
-                                                        Edit
+                                                        <x-icon name="pencil" class="h-3.5 w-3.5 text-[#8a7265]" />
+                                                        <span>Edit</span>
                                                     </button>
 
                                                     @if (auth()->id() !== $member->id)
@@ -254,20 +279,24 @@
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit"
-                                                                class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-100">
-                                                                Delete
+                                                                class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100">
+                                                                <x-icon name="trash-2" class="h-3.5 w-3.5" />
+                                                                <span>Delete</span>
                                                             </button>
                                                         </form>
                                                     @else
                                                         <span
-                                                            class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500">Current</span>
+                                                            class="inline-flex items-center gap-1 rounded-lg bg-[#faf7f4] px-3 py-1.5 text-xs font-bold text-[#8a7265]">
+                                                            <x-icon name="check" class="h-3 w-3" />
+                                                            <span>Current</span>
+                                                        </span>
                                                     @endif
                                                 </div>
                                             </td>
                                         </tr>
                                     @empty
-                                        <tr class="anim-enter-up">
-                                            <td colspan="6" class="py-8 text-center text-slate-500">No members found.
+                                        <tr>
+                                            <td colspan="6" class="px-5 py-12 text-center text-sm text-[#8a7265]">No members found.
                                             </td>
                                         </tr>
                                     @endforelse
@@ -275,9 +304,11 @@
                             </table>
                         </div>
 
-                        <div class="mt-5">
-                            {{ $users->links() }}
-                        </div>
+                        @if ($users->hasPages())
+                            <div class="border-t border-[#f0e4db] px-5 py-4 sm:px-6">
+                                {{ $users->links() }}
+                            </div>
+                        @endif
                     </section>
                 </div>
             </main>

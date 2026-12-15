@@ -2,13 +2,15 @@
 
 namespace App\Services;
 
+use App\Models\ShopSetting;
 use Illuminate\Validation\ValidationException;
 
 class PosPaymentService
 {
     public function exchangeRate(): int
     {
-        $rate = (int) config('payments.khr_per_usd', 4000);
+        $stored = ShopSetting::getValue('khr_per_usd');
+        $rate = (int) ($stored !== null ? $stored : config('payments.khr_per_usd', 4000));
 
         if ($rate < 1 || $rate > 100000) {
             throw ValidationException::withMessages([
@@ -17,6 +19,30 @@ class PosPaymentService
         }
 
         return $rate;
+    }
+
+    public function cardEnabled(): bool
+    {
+        $stored = ShopSetting::getValue('card_enabled');
+
+        if ($stored !== null) {
+            return filter_var($stored, FILTER_VALIDATE_BOOLEAN);
+        }
+
+        return (bool) config('payments.card_enabled', false);
+    }
+
+    public function shopName(): string
+    {
+        return (string) ShopSetting::getValue('shop_name', config('app.name', 'BrewLab Café'));
+    }
+
+    public function khqrMerchantName(): string
+    {
+        return (string) ShopSetting::getValue(
+            'khqr_merchant_name',
+            config('payments.khqr.merchant_name', 'BrewLab Café'),
+        );
     }
 
     public function settle(array $input, float $total): array

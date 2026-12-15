@@ -147,13 +147,16 @@
     </div>
 
     <div class="header">
-        <div>
-            <h1 class="title">Admin Sales Report</h1>
-            <p class="subtitle">{{ $rangeLabel }} ({{ $startDate }} to {{ $endDate }})</p>
+        <div style="display: flex; align-items: center; gap: 12px">
+            <x-brand-logo :size="54" />
+            <div>
+                <h1 class="title">Admin Sales Report</h1>
+                <p class="subtitle">{{ $rangeLabel }} ({{ $startDate }} to {{ $endDate }})</p>
+            </div>
         </div>
         <div class="meta">
             <p>Generated: {{ now()->format('M d, Y H:i') }}</p>
-            <p>Purr's Coffee</p>
+            <p>BrewLab Café</p>
         </div>
     </div>
 

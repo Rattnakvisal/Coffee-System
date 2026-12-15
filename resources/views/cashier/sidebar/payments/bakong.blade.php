@@ -11,8 +11,13 @@
 
     <!-- Sidebar Launcher Body -->
     <div class="space-y-2.5 p-3.5 text-center">
-        <p class="truncate text-xs font-bold text-[#5c4438]">{{ config('payments.bakong.merchant_name') }}</p>
-        <p data-digital-amount class="text-2xl font-black tracking-tight tabular-nums text-[#2c221e]"></p>
+        <div class="flex items-center justify-center gap-3 text-left">
+            <x-brand-logo :size="46" />
+            <div class="min-w-0">
+                <p class="break-words text-xs font-bold text-[#5c4438]">{{ config('payments.bakong.merchant_name') }}</p>
+                <p data-digital-amount class="break-words text-2xl font-black tracking-tight tabular-nums text-[#2c221e]"></p>
+            </div>
+        </div>
 
         <p data-bakong-sidebar-hint class="text-[11px] leading-relaxed text-[#7c6457]">
             ចុច Generate ដើម្បីបង្ហាញ QR នៅកណ្តាលអេក្រង់។ ប្រព័ន្ធនឹងបញ្ជាក់ការទូទាត់ដោយស្វ័យប្រវត្តិ។
@@ -42,13 +47,13 @@
     <!-- Centered KHQR Modal (teleported to document.body by bakong.js) -->
     <div data-bakong-modal hidden role="dialog" aria-modal="true" aria-labelledby="bakong-modal-title"
         class="fixed inset-0 z-[95] hidden items-center justify-center bg-[#1c1410]/70 p-4 backdrop-blur-sm">
-        <div class="khqr-modal-card relative w-full max-w-[400px] overflow-hidden rounded-[28px] bg-white shadow-2xl shadow-black/35">
+        <div class="khqr-modal-card relative max-h-full w-full max-w-[400px] overflow-y-auto overscroll-contain rounded-[28px] bg-white shadow-2xl shadow-black/35">
 
             <!-- Modal Top KHQR Banner -->
-            <div class="relative flex items-center justify-between bg-[#d91f2a] px-5 py-4 text-white">
-                <div class="flex items-center gap-2.5">
-                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/15">
-                        <x-icon name="qr-code" class="h-4 w-4 text-white" />
+            <div class="relative flex items-center justify-between bg-[#d91f2a] px-5 py-2.5 text-white">
+                <div class="flex items-center gap-3">
+                    <span class="grid place-items-center rounded-xl bg-white p-1">
+                        <x-brand-logo full :size="52" />
                     </span>
                     <div>
                         <h3 id="bakong-modal-title" class="text-base font-black tracking-[0.14em] leading-none">KHQR</h3>
@@ -77,7 +82,7 @@
 
                 <!-- QR Canvas Frame -->
                 <div class="mt-5 flex flex-col items-center">
-                    <div class="relative flex h-64 w-64 items-center justify-center rounded-2xl border-2 border-[#f2dedc] bg-white p-3 shadow-inner sm:h-72 sm:w-72">
+                    <div class="relative flex aspect-square w-full max-w-64 items-center justify-center rounded-2xl border-2 border-[#f2dedc] bg-white p-3 shadow-inner sm:max-w-72">
                         <!-- Loading Spinner -->
                         <div data-bakong-spinner class="flex flex-col items-center justify-center gap-3 text-center">
                             <span class="h-10 w-10 animate-spin rounded-full border-[3px] border-[#f4d3d0] border-t-[#d91f2a]"></span>

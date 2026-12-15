@@ -44,56 +44,55 @@
         $reportDateHeading = now()->format('l, F jS Y');
     @endphp
 
-    <div class="anim-enter-up min-h-screen w-full overflow-hidden bg-[#f8f8f8] lg:overflow-visible">
+    <div class="min-h-screen w-full overflow-hidden bg-[#f8f5f1] lg:overflow-visible">
         <div class="grid min-h-screen grid-cols-1 lg:grid-cols-12">
             @include('admin.sidebar.sidebar', [
                 'activeAdminMenu' => 'reports',
                 'showFloatingAdminMenuButton' => false,
             ])
 
-            <main class="anim-enter-right bg-[#f8f8f8] pb-8 sm:px-5 sm:pt-5 lg:col-span-9 lg:px-8 lg:pt-8 xl:col-span-10">
+            <main class="bg-[#f8f5f1] p-4 sm:p-6 lg:col-span-9 lg:p-7 xl:col-span-10">
                 @include('admin.partials.header')
 
-                <header class="mb-6 sm:p-6">
-                    <div class="flex flex-wrap items-start justify-between gap-4">
+                <header class="mb-6">
+                    <div class="flex flex-wrap items-end justify-between gap-4">
                         <div>
-                            <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#b16231]">Sales Report</p>
-                            <h1 class="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-4xl">
-                                Performance Dashboard
+                            <p class="inline-flex items-center gap-1.5 rounded-full bg-[#fff1e6] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#b45309]">
+                                <x-icon name="bar-chart-3" class="h-3.5 w-3.5" />
+                                <span>Sales Report</span>
+                            </p>
+                            <h1 class="mt-2.5 text-2xl font-extrabold tracking-tight text-[#231b17] sm:text-3xl">
+                                Performance Report
                             </h1>
-                            <p class="mt-2 text-sm text-slate-600">{{ $reportDateHeading }} - {{ $rangeLabel }}
+                            <p class="mt-1 text-sm text-[#7c6457]">{{ $reportDateHeading }} · {{ $rangeLabel }}
                                 ({{ $startDate }} to {{ $endDate }})</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" data-report-filter-toggle aria-controls="admin-report-filter-panel"
                                 aria-expanded="false"
-                                class="inline-flex items-center gap-2 rounded-xl border border-[#eadfd7] bg-white px-3.5 py-2 text-sm font-semibold text-[#5f4b40] transition hover:bg-[#fff9f4]">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M3.75 6.75h16.5m-13.5 5.25h10.5m-7.5 5.25h4.5" />
-                                </svg>
-                                <span data-report-filter-toggle-label>
-                                    Filter
-                                </span>
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-[#e5d5c9] bg-white px-3.5 py-2 text-xs font-bold text-[#4f3a2f] transition-colors hover:bg-[#faf5f0]">
+                                <x-icon name="filter" class="h-3.5 w-3.5 text-[#8a7265]" />
+                                <span data-report-filter-toggle-label>Filter</span>
                                 @if ($activeFilterCount > 0)
-                                    <span
-                                        class="inline-flex min-w-5 items-center justify-center rounded-full bg-[#fff4ec] px-1.5 py-0.5 text-[10px] font-bold text-[#b16231]">
+                                    <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-[#fff1e6] px-1.5 py-0.5 text-[10px] font-bold text-[#b45309]">
                                         {{ $activeFilterCount }}
                                     </span>
                                 @endif
                             </button>
                             <a href="{{ $excelExportUrl }}"
-                                class="inline-flex items-center gap-2 rounded-xl border border-[#f1ddce] bg-[#fff4ec] px-3.5 py-2 text-sm font-semibold text-[#8f5f3e] transition hover:bg-[#fff1e8]">
-                                CSV
+                                class="inline-flex items-center gap-1.5 rounded-xl bg-[#231b17] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#3a2d26]">
+                                <x-icon name="download" class="h-3.5 w-3.5" />
+                                <span>Export CSV</span>
                             </a>
                             <a href="{{ $pdfExportUrl }}" target="_blank" rel="noopener"
-                                class="inline-flex items-center gap-2 rounded-xl border border-[#eadfd7] bg-white px-3.5 py-2 text-sm font-semibold text-[#5f4b40] transition hover:bg-[#fff9f4]">
-                                PDF
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-[#e5d5c9] bg-white px-3.5 py-2 text-xs font-bold text-[#4f3a2f] transition-colors hover:bg-[#faf5f0]">
+                                <x-icon name="file-text" class="h-3.5 w-3.5 text-[#b45309]" />
+                                <span>PDF</span>
                             </a>
                             <button type="button" data-report-print
-                                class="inline-flex items-center gap-2 rounded-xl border border-[#eadfd7] bg-white px-3.5 py-2 text-sm font-semibold text-[#5f4b40] transition hover:bg-[#fff9f4]">
-                                Print
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-[#e5d5c9] bg-white px-3.5 py-2 text-xs font-bold text-[#4f3a2f] transition-colors hover:bg-[#faf5f0]">
+                                <x-icon name="printer" class="h-3.5 w-3.5 text-[#8a7265]" />
+                                <span>Print</span>
                             </button>
                         </div>
                     </div>
@@ -112,12 +111,9 @@
                                 </h4>
                             </div>
                             <button type="button" data-report-filter-close
-                                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#ead8cb] bg-white text-[#5c4438] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#fff6f0] focus:outline-none focus:ring-2 focus:ring-[#f4a06b]/25"
+                                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#ead8cb] bg-white text-[#5c4438] shadow-2xs transition-colors hover:bg-[#fff6f0] focus:outline-none focus:ring-2 focus:ring-[#f4a06b]/25"
                                 aria-label="Close filter">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor" stroke-width="1.9">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                                </svg>
+                                <x-icon name="x" class="h-4 w-4" />
                             </button>
                         </div>
                         <form method="GET" action="{{ route('admin.reports') }}" class="space-y-4">
@@ -202,12 +198,14 @@
                             <div class="space-y-3">
                                 <div class="grid grid-cols-2 gap-3">
                                     <button type="submit"
-                                        class="inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-[#2f241f] px-4 text-sm font-bold text-white shadow-[0_12px_22px_rgba(47,36,31,0.22)] transition hover:-translate-y-0.5 hover:bg-[#3c2f29]">
-                                        Apply Filters
+                                        class="inline-flex h-[48px] items-center justify-center gap-2 rounded-xl bg-[#231b17] px-4 text-sm font-bold text-white transition-colors hover:bg-[#3a2d26]">
+                                        <x-icon name="check" class="h-4 w-4" />
+                                        <span>Apply Filters</span>
                                     </button>
                                     <a href="{{ route('admin.reports') }}"
-                                        class="inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl border border-[#ebded5] bg-white px-4 text-sm font-bold text-[#5f4b40] transition hover:-translate-y-0.5 hover:bg-[#fff6f0]">
-                                        Reset
+                                        class="inline-flex h-[48px] items-center justify-center gap-2 rounded-xl border border-[#ebded5] bg-white px-4 text-sm font-bold text-[#5f4b40] transition-colors hover:bg-[#fff6f0]">
+                                        <x-icon name="rotate-ccw" class="h-4 w-4" />
+                                        <span>Reset</span>
                                     </a>
                                 </div>
                                 <div
@@ -222,15 +220,11 @@
                 <section class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
                     <div class="grid grid-cols-1 gap-4 sm:auto-rows-fr sm:grid-cols-2 xl:col-span-8">
                         <article
-                            class="anim-pop group h-full sm:min-h-50 rounded-[26px] border border-orange-100 bg-gradient-to-br from-orange-50 to-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                            class="h-full rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs">
                             <div class="flex items-start justify-between gap-3">
                                 <div
-                                    class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-700">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M12 6v12m3.75-9H10.5a2.25 2.25 0 0 0 0 4.5h3a2.25 2.25 0 0 1 0 4.5H8.25" />
-                                    </svg>
+                                    class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#fff3e8] text-[#b45309]">
+                                    <x-icon name="dollar-sign" class="h-5 w-5" />
                                 </div>
                                 <span
                                     class="rounded-full {{ $revenueGrowth['isPositive'] ? 'bg-emerald-100 text-emerald-700' : 'bg-[#ffe3e3] text-[#9e1f1f]' }} px-2.5 py-1 text-xs font-bold">
@@ -246,15 +240,11 @@
                         </article>
 
                         <article
-                            class="anim-pop group h-full sm:min-h-50 rounded-[26px] border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                            class="h-full rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs">
                             <div class="flex items-start justify-between gap-3">
                                 <div
-                                    class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M3 3v18h18M7.5 15.75 11.25 12 14.25 15l5.25-6" />
-                                    </svg>
+                                    class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+                                    <x-icon name="receipt" class="h-5 w-5" />
                                 </div>
                                 <span
                                     class="rounded-full {{ $ordersGrowth['isPositive'] ? 'bg-emerald-100 text-emerald-700' : 'bg-[#ffe3e3] text-[#9e1f1f]' }} px-2.5 py-1 text-xs font-bold">
@@ -269,15 +259,11 @@
                         </article>
 
                         <article
-                            class="anim-pop group h-full sm:min-h-50 rounded-[26px] border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                            class="h-full rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs">
                             <div class="flex items-start justify-between gap-3">
                                 <div
-                                    class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M20.25 8.511c.884.284 1.5 1.11 1.5 2.04v7.2a2.25 2.25 0 0 1-2.25 2.25H4.5a2.25 2.25 0 0 1-2.25-2.25v-7.2c0-.93.616-1.756 1.5-2.04" />
-                                    </svg>
+                                    class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+                                    <x-icon name="coffee" class="h-5 w-5" />
                                 </div>
                                 <span
                                     class="rounded-full {{ $itemsGrowth['isPositive'] ? 'bg-emerald-100 text-emerald-700' : 'bg-[#ffe3e3] text-[#9e1f1f]' }} px-2.5 py-1 text-xs font-bold">
@@ -293,14 +279,11 @@
                         </article>
 
                         <article
-                            class="anim-pop group h-full sm:min-h-50 rounded-[26px] border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                            class="h-full rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs">
                             <div class="flex items-start justify-between gap-3">
                                 <div
-                                    class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3" />
-                                    </svg>
+                                    class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                                    <x-icon name="trending-up" class="h-5 w-5" />
                                 </div>
                                 <span
                                     class="rounded-full bg-[#eef5ff] px-2.5 py-1 text-xs font-bold text-[#3f79ba]">{{ number_format((float) $avgItemsPerOrder, 2) }}
@@ -319,7 +302,7 @@
                     </div>
 
                     <aside
-                        class="anim-enter-up h-full xl:min-h-114 rounded-[30px] border border-white/60 bg-white/90 p-5 shadow-[0_18px_50px_-24px_rgba(15,23,42,0.22)] xl:col-span-4">
+                        class="anim-enter-up h-full xl:min-h-114 rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs xl:col-span-4">
                         <div class="flex items-center justify-between gap-3">
                             <div>
                                 <h3 class="text-3xl font-black text-[#2f241f]">Product Statistic</h3>
@@ -362,7 +345,7 @@
 
                 <section class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
                     <article
-                        class="flex min-h-130 flex-col rounded-[30px] border border-white/60 bg-white/90 p-6 shadow-[0_18px_50px_-24px_rgba(15,23,42,0.22)] xl:col-span-8">
+                        class="flex min-h-130 flex-col rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs xl:col-span-8">
                         <div class="mb-4 flex items-center justify-between gap-2">
                             <div>
                                 <h3 class="text-2xl font-black text-[#2f241f]">Customer Habits</h3>
@@ -378,7 +361,7 @@
 
                     <div class="grid grid-cols-1 gap-6 xl:col-span-4">
                         <article
-                            class="flex flex-col rounded-[30px] border border-white/60 bg-white/90 p-5 shadow-[0_18px_50px_-24px_rgba(15,23,42,0.22)]">
+                            class="flex flex-col rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs">
                             <div class="mb-4 flex items-center justify-between gap-2">
                                 <div>
                                     <h3 class="text-xl font-black text-[#2f241f]">Payment Mix</h3>
@@ -455,12 +438,14 @@
 
                 <section class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
                     <article id="recent-orders-section"
-                        class="flex h-140 flex-col rounded-[30px] border border-white/60 bg-white/90 p-6 shadow-[0_18px_50px_-24px_rgba(15,23,42,0.22)] xl:col-span-8">
+                        class="flex h-140 flex-col rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs xl:col-span-8">
                         <div class="mb-4 flex items-center justify-between gap-2">
                             <h3 class="text-2xl font-black text-[#2f241f]">Recent Orders</h3>
                             <a href="{{ $reportPageUrl }}"
-                                class="rounded-full bg-[#fff2e7] px-3 py-1 text-xs font-semibold text-[#be6f3c]">Refresh
-                                View</a>
+                                class="inline-flex items-center gap-1.5 rounded-full bg-[#fff2e7] px-3 py-1 text-xs font-semibold text-[#be6f3c] transition-colors hover:bg-[#fde8d7]">
+                                <x-icon name="refresh" class="h-3.5 w-3.5" />
+                                <span>Refresh View</span>
+                            </a>
                         </div>
 
                         <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
@@ -548,7 +533,7 @@
 
                     <div class="grid grid-cols-1 gap-6 xl:col-span-4">
                         <article
-                            class="rounded-[30px] border border-white/60 bg-white/90 p-5 shadow-[0_18px_50px_-24px_rgba(15,23,42,0.22)]">
+                            class="rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs">
                             <h3 class="mb-4 text-xl font-black text-[#2f241f]">Order Status</h3>
                             <div class="dashboard-chart-wrap dashboard-chart-wrap--compact">
                                 <canvas id="adminReportsStatusChart"></canvas>
@@ -569,7 +554,7 @@
                         </article>
 
                         <article
-                            class="flex flex-col rounded-[30px] border border-white/60 bg-white/90 p-5 shadow-[0_18px_50px_-24px_rgba(15,23,42,0.22)]">
+                            class="flex flex-col rounded-2xl border border-[#e8dbd0] bg-white p-5 shadow-2xs">
                             <div class="mb-4 flex items-center justify-between gap-2">
                                 <div>
                                     <h3 class="text-xl font-black text-[#2f241f]">Top Selling Items</h3>

@@ -20,7 +20,7 @@ return [
 
     // Use the shop's real, bank-issued KHQR images. Leave blank to use a counter stand.
     'khqr' => [
-        'merchant_name' => env('POS_KHQR_MERCHANT_NAME', "Purr's Coffee"),
+        'merchant_name' => env('POS_KHQR_MERCHANT_NAME', 'BrewLab Café'),
         'usd_image' => env('POS_KHQR_USD_IMAGE'),
         'khr_image' => env('POS_KHQR_KHR_IMAGE'),
     ],

@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import { confirmCancelPayment } from "../pos_alert";
 
 export function initBakong(form) {
     const panel = form.querySelector("[data-bakong]");
@@ -205,13 +206,14 @@ export function initBakong(form) {
 
             if (result.status !== "pending") {
                 clearInterval(timer);
-                if (result.status === "paid") {
-                    showSuccess(result);
-                } else {
-                    closeModal({ remove: true });
-                }
+                const paidAmountLabel =
+                    formattedAmountText || modalAmount?.textContent || amount?.textContent || "";
+                closeModal({ remove: true });
                 form.dispatchEvent(
-                    new CustomEvent("bakong:finished", { bubbles: true, detail: result }),
+                    new CustomEvent("bakong:finished", {
+                        bubbles: true,
+                        detail: { ...result, paid_amount_label: paidAmountLabel },
+                    }),
                 );
                 return;
             }
@@ -322,12 +324,9 @@ export function initBakong(form) {
         closeModal({ remove: true });
     });
 
-    cancel?.addEventListener("click", () => {
-        if (
-            window.confirm(
-                "Stop this checkout? Only cancel if the customer has not paid. A saved QR may still work until it expires.",
-            )
-        ) {
+    cancel?.addEventListener("click", async () => {
+        const confirmed = await confirmCancelPayment();
+        if (confirmed) {
             update(true);
         }
     });

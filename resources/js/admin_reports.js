@@ -90,54 +90,13 @@
             const target = Number(
                 element.getAttribute("data-counter-value") || 0,
             );
-
-            if (prefersReducedMotion) {
-                formatCounter(element, target);
-                return;
-            }
-
-            const observer = new IntersectionObserver(
-                function (entries) {
-                    entries.forEach(function (entry) {
-                        if (!entry.isIntersecting) {
-                            return;
-                        }
-
-                        const startedAt = performance.now();
-                        const duration = 900;
-
-                        const frame = function (now) {
-                            const progress = Math.min(
-                                (now - startedAt) / duration,
-                                1,
-                            );
-                            const eased = 1 - Math.pow(1 - progress, 3);
-                            formatCounter(element, target * eased);
-
-                            if (progress < 1) {
-                                window.requestAnimationFrame(frame);
-                            }
-                        };
-
-                        window.requestAnimationFrame(frame);
-                        observer.unobserve(entry.target);
-                    });
-                },
-                {
-                    threshold: 0.25,
-                },
-            );
-
-            observer.observe(element);
+            formatCounter(element, target);
         });
     };
 
     const animateProgressBars = function () {
-        progressBars.forEach(function (bar, index) {
-            const delay = prefersReducedMotion ? 0 : index * 120;
-            window.setTimeout(function () {
-                bar.classList.add("is-visible");
-            }, delay);
+        progressBars.forEach(function (bar) {
+            bar.classList.add("is-visible");
         });
     };
 
@@ -156,8 +115,9 @@
         }
 
         window.Chart.defaults.font.family =
-            "'Instrument Sans', 'Segoe UI', sans-serif";
+            "'Plus Jakarta Sans', 'Kantumruy Pro', ui-sans-serif, system-ui, sans-serif";
         window.Chart.defaults.color = palette.text;
+        window.Chart.defaults.animation = false;
 
         const trendCtx = document.getElementById("adminReportsTrendChart");
         const paymentCtx = document.getElementById("adminReportsPaymentChart");

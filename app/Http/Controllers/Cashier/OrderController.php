@@ -111,7 +111,7 @@ class OrderController extends BaseCashierController
             return $attendanceGuard;
         }
 
-        $methods = config('payments.card_enabled') ? self::PAYMENT_METHODS : ['cash', 'qr'];
+        $methods = $payments->cardEnabled() ? self::PAYMENT_METHODS : ['cash', 'qr'];
         if (config('payments.bakong.enabled')) {
             $methods = array_diff($methods, ['qr']);
         }

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ShopSetting;
+use App\Services\PosPaymentService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,10 +13,16 @@ use Illuminate\Validation\Rule;
 
 class SettingController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, PosPaymentService $payments): View
     {
         return view('admin.settings.index', [
             'member' => $request->user(),
+            'shopSettings' => [
+                'shop_name' => $payments->shopName(),
+                'khr_per_usd' => $payments->exchangeRate(),
+                'khqr_merchant_name' => $payments->khqrMerchantName(),
+                'card_enabled' => $payments->cardEnabled(),
+            ],
         ]);
     }
 
@@ -83,6 +91,30 @@ class SettingController extends Controller
                 'icon' => 'success',
                 'title' => 'Password Updated',
                 'text' => 'Your password has been changed successfully.',
+            ]);
+    }
+
+    public function updateShop(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'shop_name' => ['required', 'string', 'max:100'],
+            'khr_per_usd' => ['required', 'integer', 'min:100', 'max:100000'],
+            'khqr_merchant_name' => ['required', 'string', 'max:100'],
+            'card_enabled' => ['nullable', 'boolean'],
+        ]);
+
+        ShopSetting::setValue('shop_name', trim((string) $validated['shop_name']));
+        ShopSetting::setValue('khr_per_usd', (int) $validated['khr_per_usd']);
+        ShopSetting::setValue('khqr_merchant_name', trim((string) $validated['khqr_merchant_name']));
+        ShopSetting::setValue('card_enabled', $request->boolean('card_enabled') ? '1' : '0');
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with('activeSettingsTab', 'shop')
+            ->with('alert', [
+                'icon' => 'success',
+                'title' => 'Shop & POS Settings Saved',
+                'text' => 'Exchange rate and POS settings have been updated immediately.',
             ]);
     }
 }

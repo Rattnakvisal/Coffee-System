@@ -8,12 +8,10 @@
         <div>
             <!-- Brand Section -->
             <div class="flex items-center justify-between gap-3 pb-6 border-b border-[#ebdcd2]/50">
-                <div class="flex items-center gap-3">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e07a3c] to-[#b45309] text-white shadow-md shadow-orange-900/20 ring-2 ring-white">
-                        <x-icon name="coffee" class="h-6 w-6" :strokeWidth="2.2" />
-                    </span>
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <x-brand-logo :size="52" />
                     <div class="min-w-0">
-                        <p class="truncate text-base font-extrabold tracking-tight text-[#2c221e]">Purr's Coffee</p>
+                        <p class="truncate text-base font-extrabold tracking-tight text-[#2c221e]">BrewLab Café</p>
                         <div class="flex items-center gap-1.5 mt-0.5">
                             <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
                             <span class="text-[11px] font-semibold text-[#8a7265] uppercase tracking-wider">POS Terminal</span>
@@ -82,7 +80,7 @@
         <!-- Bottom Session Card & Admin Switch -->
         <div class="pt-6 border-t border-[#ebdcd2]/60 space-y-3">
             <div class="rounded-2xl bg-gradient-to-br from-[#fbf5f0] to-[#f5ebe1] p-3.5 border border-[#ebdcd2]/70">
-                <p class="text-xs font-bold text-[#3d2c23]">Purr's Artisanal Café</p>
+                <p class="text-xs font-bold text-[#3d2c23]">BrewLab Café</p>
                 <p class="text-[11px] text-[#7d6659] mt-0.5">Quick, fresh service guaranteed</p>
             </div>
 

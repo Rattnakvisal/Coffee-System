@@ -1,105 +1,134 @@
 @extends('layouts.app')
 
 @section('content')
-    @php($mode = 'signin')
+    <main class="relative flex min-h-screen w-full flex-col items-center justify-center bg-[#f6f1eb] px-4 py-10 sm:px-6"
+        style="background-image: radial-gradient(circle at 50% 0%, rgba(224, 122, 60, 0.09), transparent 46%);">
 
-    <style>
-        .auth-stage { min-height:100vh; display:grid; place-items:center; padding:2rem; overflow:hidden; background:radial-gradient(circle at 8% 10%,#fff0db,transparent 28%),radial-gradient(circle at 92% 88%,#dfe8ff,transparent 28%),#f4f3ef; font-family:var(--font-sans) }
-        .auth-shell { position:relative; width:min(1160px,100%); min-height:720px; overflow:hidden; border:1px solid #e5ddd5; border-radius:34px; background:#fffdf9; box-shadow:0 34px 85px -35px #0f172a66 }
-        .auth-brand,.auth-panel { position:absolute; inset-block:0; width:50%; transition:transform .72s cubic-bezier(.77,0,.18,1),border-radius .72s cubic-bezier(.77,0,.18,1) }
-        .auth-brand { left:0; z-index:3; display:flex; flex-direction:column; overflow:hidden; padding:44px; color:white; background:linear-gradient(145deg,#1e293b,#0f172a 48%,#334155); border-radius:0 120px 120px 0 }
-        .auth-shell[data-mode=signup] .auth-brand { transform:translateX(100%); border-radius:120px 0 0 120px }
-        .auth-panel { left:50%; display:grid; place-items:center; padding:42px 60px; background:#fffdf9 }
-        .auth-shell[data-mode=signup] .auth-panel { transform:translateX(-100%) }
-        .auth-form { position:absolute; width:min(440px,calc(100% - 64px)); transition:opacity .3s,transform .5s,visibility .3s }
-        .auth-form[data-form=signup] { opacity:0; visibility:hidden; transform:translateX(45px) }
-        .auth-shell[data-mode=signup] [data-form=signin] { opacity:0; visibility:hidden; transform:translateX(-45px) }
-        .auth-shell[data-mode=signup] [data-form=signup] { opacity:1; visibility:visible; transform:none; transition-delay:.25s }
-        .brand-mark { position:relative; z-index:1; display:flex; align-items:center; gap:12px; font-weight:900; letter-spacing:.08em }
-        .brand-icon { display:grid; place-items:center; width:42px; height:42px; border:1px solid #ffffff44; border-radius:14px; background:#ffffff1f }
-        .brand-copy { position:relative; z-index:1; margin:auto; text-align:center }
-        .brand-copy h2 { font-size:44px; font-weight:950 }
-        .brand-copy p { margin-top:18px; color:#ffffffc2; line-height:1.7 }
-        .brand-switch { position:relative; z-index:1; margin:0 auto 48px; text-align:center; color:#ffffffb8 }
-        .brand-switch button { display:block; min-width:200px; margin:15px auto 0; border:1px solid #ffffffaa; border-radius:999px; padding:12px; color:white; font-weight:850; transition:.2s }
-        .brand-switch button:hover { background:white; color:#172033; transform:translateY(-2px) }
-        .orb { position:absolute; border-radius:50%; background:#ffffff12; border:1px solid #ffffff16 }
-        .orb-one { width:260px; height:260px; right:-90px; top:-70px } .orb-two { width:180px; height:180px; left:-70px; bottom:-65px }
-        .eyebrow { color:#b45309; font-size:12px; font-weight:900; letter-spacing:.18em; text-transform:uppercase }
-        .auth-form h1 { margin-top:8px; color:#111827; font-size:38px; font-weight:950 }
-        .intro { margin-top:8px; color:#6b7280; font-size:14px }
-        .fields { display:grid; gap:14px; margin-top:26px }
-        .field label { display:block; margin-bottom:6px; color:#374151; font-size:13px; font-weight:800 }
-        .input-wrap { position:relative }
-        .field input:not([type=checkbox]) { width:100%; height:52px; border:1px solid #d9cbbf; border-radius:14px; padding:0 48px 0 15px; outline:none }
-        .field input:focus { border-color:#b45309; box-shadow:0 0 0 4px #b453091f }
-        .password-toggle { position:absolute; right:10px; top:50%; transform:translateY(-50%); padding:7px; color:#8c725f; font-size:12px; font-weight:800 }
-        .remember { display:flex; gap:8px; color:#5f6571; font-size:13px }
-        .error { margin-top:4px; color:#dc2626; font-size:12px }
-        .alert { margin-top:16px; border:1px solid #fecaca; border-radius:12px; padding:10px; color:#b91c1c; background:#fff1f2; font-size:13px }
-        .submit { width:100%; margin-top:20px; border-radius:999px; padding:14px; color:white; background:linear-gradient(90deg,#1e293b,#475569); box-shadow:0 12px 24px -14px #0f172aaa; font-weight:800; transition:background-color .15s, opacity .15s }
-        .submit:hover { opacity:.94 }
-        .mobile-switch { display:none; margin-top:16px; text-align:center; font-size:13px }.mobile-switch button { color:#b45309; font-weight:900 }
-        @media(max-width:800px){.auth-stage{padding:14px}.auth-shell{min-height:760px}.auth-brand{display:none}.auth-panel,.auth-shell[data-mode=signup] .auth-panel{left:0;width:100%;padding:25px;transform:none}.auth-form{width:min(440px,calc(100% - 38px))}.mobile-switch{display:block}}
-        @media(prefers-reduced-motion:reduce){.auth-brand,.auth-panel,.auth-form{transition:none!important}}
-    </style>
+        <div class="w-full max-w-[420px]">
+            <!-- Main Sign In Card -->
+            <section class="overflow-hidden rounded-[26px] border border-[#e8dbd0] bg-white shadow-[0_22px_50px_-28px_rgba(35,27,23,0.22)]">
+                <!-- Subtle Top Espresso Accent Bar -->
+                <div class="h-1.5 w-full bg-gradient-to-r from-[#231b17] via-[#b45309] to-[#e07a3c]"></div>
 
-    <main class="auth-stage">
-        <section id="auth-shell" class="auth-shell" data-mode="{{ $mode }}">
-            <aside class="auth-brand">
-                <span class="orb orb-one"></span><span class="orb orb-two"></span>
-                <div class="brand-mark"><span class="brand-icon">C</span> PURR'S COFFEE</div>
-                <div class="brand-copy">
-                    <h2 data-brand-title>{{ $mode === 'signup' ? 'Welcome back!' : 'Hey there!' }}</h2>
-                    <p data-brand-copy>{{ $mode === 'signup' ? 'Your coffee workspace is ready whenever you are.' : 'You are one step away from a smoother day.' }}</p>
-                </div>
-                <div class="brand-switch">Accounts are created and managed by an administrator.</div>
-            </aside>
+                <div class="p-7 sm:p-9">
+                    <!-- Brand & Title -->
+                    <div class="text-center">
+                        <x-brand-logo full :size="116" class="mx-auto" />
 
-            <div class="auth-panel">
-                <form class="auth-form" data-form="signin" method="POST" action="{{ route('login.submit', ['role' => 'admin']) }}">
-                    @csrf
-                    <p class="eyebrow">Welcome back</p>
-                    <h1>Sign In</h1>
-                    <p class="intro">Continue to your coffee workspace.</p>
-
-                    @if ($mode === 'signin' && $errors->any())
-                        <div class="alert">Please check your sign-in details.</div>
-                    @endif
-
-                    @if (session('status'))
-                        <div class="alert">{{ session('status') }}</div>
-                    @endif
-
-                    <div class="fields">
-                        <div class="field">
-                            <label for="signin-email">Email address</label>
-                            <input id="signin-email" name="email" type="email" value="{{ $mode === 'signin' ? old('email') : '' }}" required autocomplete="email">
-                            @if ($mode === 'signin')
-                                @error('email') <p class="error">{{ $message }}</p> @enderror
-                            @endif
-                        </div>
-                        <div class="field">
-                            <label for="signin-password">Password</label>
-                            <div class="input-wrap"><input id="signin-password" name="password" type="password" required autocomplete="current-password"><button class="password-toggle" type="button" data-password="signin-password">Show</button></div>
-                        </div>
-                        <label class="remember"><input type="checkbox" name="remember"> Keep me signed in</label>
+                        <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#231b17]">Admin Sign In</h1>
+                        <p class="mt-1 text-xs font-medium text-[#7c6457]">
+                            ចូលប្រើប្រាស់ផ្ទាំងគ្រប់គ្រងហាងកាហ្វេ
+                        </p>
                     </div>
-                    <button class="submit" type="submit">Sign In</button>
-                </form>
+
+                    <!-- Status Info Message -->
+                    @if (session('status'))
+                        <div role="status" class="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-3 text-xs font-semibold text-amber-900">
+                            <x-icon name="alert-circle" class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                            <span>{{ session('status') }}</span>
+                        </div>
+                    @endif
+
+                    <!-- Validation Errors -->
+                    @if ($errors->any())
+                        <div role="alert" class="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-semibold text-rose-800">
+                            <x-icon name="alert-circle" class="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                            <span>{{ $errors->first() }}</span>
+                        </div>
+                    @endif
+
+                    <!-- Sign In Form -->
+                    <form id="admin-signin-form" method="POST" action="{{ route('login.submit', ['role' => 'admin']) }}" class="mt-6 space-y-4">
+                        @csrf
+
+                        <div>
+                            <label for="signin-email" class="mb-1.5 block text-xs font-bold text-[#4a372d]">
+                                Email address · អ៊ីមែល
+                            </label>
+                            <input id="signin-email" name="email" type="email" value="{{ old('email') }}"
+                                required autocomplete="email" @if (!old('email')) autofocus @endif
+                                placeholder="admin@coffee.test"
+                                @class([
+                                    'w-full rounded-xl border bg-[#fcfaf8] px-3.5 py-3 text-sm font-medium text-[#231b17] placeholder:text-[#b29f93] outline-none transition-colors focus:bg-white focus:ring-4',
+                                    'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10' => $errors->has('email'),
+                                    'border-[#e3d4c8] focus:border-[#b45309] focus:ring-[#b45309]/10' => !$errors->has('email'),
+                                ])>
+                        </div>
+
+                        <div>
+                            <label for="signin-password" class="mb-1.5 block text-xs font-bold text-[#4a372d]">
+                                Password · ពាក្យសម្ងាត់
+                            </label>
+                            <div class="relative">
+                                <input id="signin-password" name="password" type="password"
+                                    required autocomplete="current-password"
+                                    placeholder="••••••••"
+                                    @class([
+                                        'w-full rounded-xl border bg-[#fcfaf8] py-3 pl-3.5 pr-16 text-sm font-medium text-[#231b17] placeholder:text-[#b29f93] outline-none transition-colors focus:bg-white focus:ring-4',
+                                        'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10' => $errors->has('password'),
+                                        'border-[#e3d4c8] focus:border-[#b45309] focus:ring-[#b45309]/10' => !$errors->has('password'),
+                                    ])>
+                                <button type="button" data-password="signin-password" aria-pressed="false"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#7c6457] transition-colors hover:bg-[#f3eae2] hover:text-[#231b17]">
+                                    Show
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-0.5">
+                            <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#644e42]">
+                                <input type="checkbox" name="remember" value="1" @checked(old('remember'))
+                                    class="h-4 w-4 rounded border-[#d8c6b8] accent-[#b45309]">
+                                <span>Keep me signed in</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" data-signin-submit
+                            class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#231b17] px-4 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#3a2d26] disabled:cursor-not-allowed disabled:opacity-60">
+                            <span data-signin-label>Sign In</span>
+                            <x-icon name="arrow-right" class="h-4 w-4" />
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Quiet Footer -->
+                <div class="border-t border-[#f0e4db] bg-[#faf7f4] px-7 py-3.5 text-center text-[11px] font-medium text-[#8a7265]">
+                    Accounts are managed by the shop administrator.
+                </div>
+            </section>
+
+            <!-- Quick Return to POS -->
+            <div class="mt-5 text-center">
+                <a href="{{ route('cashier.index') }}"
+                    class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-[#6f5547] transition-colors hover:bg-white/80 hover:text-[#231b17]">
+                    <span>← Back to Cashier POS</span>
+                </a>
             </div>
-        </section>
+        </div>
     </main>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const shell = document.getElementById('auth-shell');
-            shell.querySelectorAll('[data-password]').forEach(button => button.addEventListener('click', () => {
-                const input = document.getElementById(button.dataset.password);
-                const show = input.type === 'password';
-                input.type = show ? 'text' : 'password';
-                button.textContent = show ? 'Hide' : 'Show';
-            }));
+            const form = document.getElementById('admin-signin-form');
+            if (!form) return;
+
+            form.querySelectorAll('[data-password]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const input = document.getElementById(button.dataset.password);
+                    if (!input) return;
+                    const show = input.type === 'password';
+                    input.type = show ? 'text' : 'password';
+                    button.textContent = show ? 'Hide' : 'Show';
+                    button.setAttribute('aria-pressed', show ? 'true' : 'false');
+                });
+            });
+
+            form.addEventListener('submit', () => {
+                const submitBtn = form.querySelector('[data-signin-submit]');
+                const label = form.querySelector('[data-signin-label]');
+                if (submitBtn) submitBtn.disabled = true;
+                if (label) label.textContent = 'Signing in…';
+            });
         });
     </script>
 @endsection

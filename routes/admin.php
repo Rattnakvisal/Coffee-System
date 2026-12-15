@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ReportsController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,15 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/reports', [ReportsController::class, 'reports'])->name('reports');
         Route::get('/reports/export/excel', [ReportsController::class, 'exportReportsExcel'])->name('reports.export.excel');
         Route::get('/reports/export/pdf', [ReportsController::class, 'exportReportsPdf'])->name('reports.export.pdf');
+
+        Route::prefix('orders')
+            ->name('orders.')
+            ->controller(OrderController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/{order}/void', 'void')->name('void');
+                Route::get('/{order}/receipt', 'receipt')->name('receipt');
+            });
 
         Route::prefix('users')
             ->name('users.')
@@ -67,5 +77,6 @@ Route::middleware(['auth', 'role:admin'])
                 Route::get('/', 'index')->name('index');
                 Route::put('/profile', 'updateProfile')->name('profile.update');
                 Route::put('/password', 'updatePassword')->name('password.update');
+                Route::put('/shop', 'updateShop')->name('shop.update');
             });
     });

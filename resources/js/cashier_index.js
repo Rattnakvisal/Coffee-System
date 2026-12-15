@@ -1,4 +1,10 @@
 import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
+import {
+    alertPaymentCancelled,
+    alertPaymentError,
+    alertPaymentExpired,
+    alertPaymentSuccess,
+} from "./pos_alert";
 
 (function () {
     const root = document.documentElement;
@@ -293,6 +299,18 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
         form?.querySelector("[data-place-order-feedback]")?.scrollIntoView({
             block: "nearest",
         });
+
+        if (paid) {
+            alertPaymentSuccess({
+                orderNumber: result.order_number || "",
+                methodLabel: "Bakong KHQR",
+                amountLabel: result.paid_amount_label || "",
+            });
+        } else if (result.status === "expired") {
+            alertPaymentExpired();
+        } else {
+            alertPaymentCancelled();
+        }
     });
 
     initPlaceOrderForm(document);
@@ -843,13 +861,12 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
             .then(function (payload) {
                 if (!payload || !payload.ok) {
                     hideLoading();
-                    setPlaceOrderFeedback(
-                        placeOrderForm,
+                    const errMsg =
                         payload && payload.message
                             ? payload.message
-                            : "Unable to place order.",
-                        true,
-                    );
+                            : "Unable to place order.";
+                    setPlaceOrderFeedback(placeOrderForm, errMsg, true);
+                    alertPaymentError(errMsg);
                     return;
                 }
 
@@ -857,17 +874,33 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
                     ? String(payload.order_number)
                     : "";
                 const details = payload.payment_details || {};
+                const selectedMethod =
+                    placeOrderForm.querySelector('[name="payment_method"]:checked')
+                        ?.value || "cash";
+                const methodLabel =
+                    selectedMethod === "qr"
+                        ? "KHQR"
+                        : selectedMethod === "card"
+                            ? "Card Terminal"
+                            : "Cash · សាច់ប្រាក់";
+                const amountLabel =
+                    payload.order_total !== undefined
+                        ? "$" + Number(payload.order_total).toFixed(2)
+                        : "";
+                const changeLabel =
+                    Number(details.change_given) > 0
+                        ? details.change_currency === "KHR"
+                            ? formatRiel(details.change_given)
+                            : "$" + Number(details.change_given).toFixed(2)
+                        : "";
+
                 const successMessage =
                     orderNumber !== ""
                         ? "Order " + orderNumber + " placed successfully."
                         : "Order placed successfully.";
                 let message = successMessage;
-                if (Number(details.change_given) > 0) {
-                    const change =
-                        details.change_currency === "KHR"
-                            ? formatRiel(details.change_given)
-                            : "$" + Number(details.change_given).toFixed(2);
-                    message += " Return change: " + change + ".";
+                if (changeLabel) {
+                    message += " Return change: " + changeLabel + ".";
                 }
                 hideLoading();
                 setPlaceOrderFeedback(
@@ -875,6 +908,12 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
                     message,
                     false,
                 );
+                alertPaymentSuccess({
+                    orderNumber,
+                    methodLabel,
+                    amountLabel,
+                    changeLabel,
+                });
             })
             .finally(function () {
                 if (buttonLabel) {
