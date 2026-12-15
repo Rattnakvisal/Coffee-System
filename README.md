@@ -44,7 +44,7 @@
 - ជ្រើសទំហំ កម្រិតស្ករ និងចំនួន រួចដាក់ក្នុង cart។
 - គណនាសរុប ការបញ្ចុះតម្លៃ និងប្រាក់ត្រូវបង់។
 - ទទួលសាច់ប្រាក់ USD, KHR ឬលាយទាំងពីរ និងគណនាប្រាក់អាប់។
-- ទទួល KHQR ដោយបញ្ចូល transaction reference និងបញ្ជាក់ទទួលប្រាក់។
+- បង្កើត KHQR តាមតម្លៃ order និងផ្ទៀងផ្ទាត់ស្វ័យប្រវត្តិជាមួយ Bakong។
 - កត់វត្តមានប្រចាំថ្ងៃ និងមើលប្រវត្តិការកុម្ម៉ង់។
 
 ## Requirements
@@ -238,8 +238,8 @@ php artisan db:seed
 3. ជ្រើសទំហំ កម្រិតស្ករ និងចំនួន រួចបន្ថែមទៅ cart។
 4. ពិនិត្យសរុប និងការបញ្ចុះតម្លៃ រួចជ្រើសវិធីទូទាត់។
 5. សម្រាប់ Cash បញ្ចូលប្រាក់ USD/KHR ដែលបានទទួល និងជ្រើសរូបិយប័ណ្ណប្រាក់អាប់។
-6. សម្រាប់ KHQR ពិនិត្យការទទួលប្រាក់ក្នុង app ធនាគាររបស់ហាង បញ្ចូល reference និងធីកបញ្ជាក់។
-7. បញ្ចប់ order ហើយពិនិត្យលទ្ធផលនៅ `/cashier/history`។
+6. សម្រាប់ Bakong សូមជ្រើស KHQR និងរូបិយប័ណ្ណ ចុច Generate KHQR ហើយឱ្យអតិថិជនស្កេន។ បើកទំព័រទុករហូតដល់ឃើញ Bakong verified។
+7. ពិនិត្យលទ្ធផល order នៅ `/cashier/history`។
 
 ### ចូលគ្រប់គ្រងហាង
 
@@ -250,7 +250,7 @@ php artisan db:seed
 
 ## Payment Configuration
 
-កំណត់ការទូទាត់ក្នុង `.env`៖
+សម្រាប់ Bakong ស្វ័យប្រវត្តិ សូមកំណត់ `BAKONG_ENVIRONMENT`, `BAKONG_API_TOKEN`, `BAKONG_ACCOUNT_ID`, `BAKONG_MERCHANT_NAME`, `BAKONG_MERCHANT_CITY` និង `BAKONG_CURRENCY` ក្នុង `.env` តាម [ការណែនាំ Bakong](docs/PAYMENTS_KH.md)។ ការកំណត់ផ្សេងទៀតមានដូចខាងក្រោម។
 
 ```dotenv
 POS_KHR_PER_USD=4000
@@ -268,9 +268,9 @@ POS_KHQR_KHR_IMAGE=
 | `POS_KHQR_USD_IMAGE` | Path រូប KHQR ពិតសម្រាប់ USD ឧទាហរណ៍ `/images/payments/khqr-usd.png` |
 | `POS_KHQR_KHR_IMAGE` | Path រូប KHQR ពិតសម្រាប់ KHR ឧទាហរណ៍ `/images/payments/khqr-khr.png` |
 
-ដាក់រូប KHQR ដែលចេញដោយធនាគាររបស់ហាងក្នុង `public/images/payments/`។ បើទុក image keys ទទេ cashier អាចប្រើ KHQR stand នៅបញ្ជរ។ ក្រោយកែ environment សូមរត់ `php artisan config:clear`។
+បើទុក Bakong token និង Account ID ទទេ ប្រព័ន្ធប្រើការបញ្ជាក់ដោយដៃ។ អាចដាក់រូប KHQR ដែលចេញដោយធនាគាររបស់ហាងក្នុង `public/images/payments/`។ បើទុក image keys ទទេ cashier អាចប្រើ KHQR stand នៅបញ្ជរ។ ក្រោយកែ environment សូមរត់ `php artisan config:clear`។
 
-តម្លៃលក់ និងរបាយការណ៍គិតជា USD។ `orders.payment_details` រក្សាទុកអត្រានៅពេលលក់ ប្រាក់ដែលទទួល ប្រាក់អាប់ និង reference តាមប្រភេទការទូទាត់។ អត្រាប្ដូរប្រាក់មិនទាញដោយស្វ័យប្រវត្តិ ហើយ KHQR/Card ជាការបញ្ជាក់ដោយ cashier ដោយមិនទាន់ភ្ជាប់ bank API។
+តម្លៃលក់ និងរបាយការណ៍គិតជា USD។ `orders.payment_details` រក្សាទុកអត្រានៅពេលលក់ ប្រាក់ដែលទទួល ប្រាក់អាប់ និង reference តាមប្រភេទការទូទាត់។ អត្រាប្ដូរប្រាក់កំណត់ដោយហាង។ Bakong KHQR បញ្ចប់ order ស្វ័យប្រវត្តិពេលផ្ទៀងផ្ទាត់ជោគជ័យ។ Card ត្រូវការការបញ្ជាក់ដោយ cashier។
 
 អានលម្អិតអំពីការបង្គត់ប្រាក់ ការបញ្ជាក់ទូទាត់ និង payment migration នៅ [ការទូទាត់សម្រាប់ POS នៅកម្ពុជា](docs/PAYMENTS_KH.md)។
 
@@ -313,6 +313,7 @@ Coffee-System/
 | `categories` | ប្រភេទផលិតផល |
 | `products` | តម្លៃតាមទំហំ ស្ថានភាព រូបភាព និងភាគរយបញ្ចុះតម្លៃ |
 | `orders` | លេខ order សរុប ការទូទាត់ ស្ថានភាព និងពេលលក់ |
+| `bakong_payments` | កន្ត្រកនៅពេលបង្កើត KHQR ស្ថានភាពទូទាត់ និង transaction hash |
 | `order_items` | ផលិតផល ទំហំ ស្ករ ចំនួន និងតម្លៃក្នុង order នីមួយៗ |
 | `cashier_attendances` | វត្តមាន និងម៉ោង check-in ប្រចាំថ្ងៃ |
 | `inventory_transactions` | ប្រតិបត្តិការប្រាក់ចូល/ចំណាយ |
@@ -350,7 +351,7 @@ composer run test
 php artisan test --compact tests/Feature/CashierPaymentTest.php
 ```
 
-Tests បច្ចុប្បន្នគ្របដណ្ដប់លើការបង្ហាញ POS, Cash ជា USD/KHR/លាយ, ប្រាក់អាប់, ការបដិសេធប្រាក់មិនគ្រប់, precision និងអត្រាខុស, KHQR reference/confirmation និងការបើកឬបិទ Card។
+Tests បច្ចុប្បន្នគ្របដណ្ដប់លើការបង្ហាញ POS, Cash ជា USD/KHR/លាយ, ប្រាក់អាប់, ការបដិសេធប្រាក់មិនគ្រប់, precision និងអត្រាខុស, Bakong KHQR, ការទប់ស្កាត់ការប្រើ transaction ដដែល, KHQR reference/confirmation និងការបើកឬបិទ Card។
 
 [phpunit.xml](phpunit.xml) កំណត់ `APP_ENV=testing` និង SQLite `:memory:` ដោយប្រើ array session/cache និង synchronous queue។ ប្រើ test configuration នេះពេលរត់ suite; បើ Laravel មាន config cache សូមរត់ `php artisan config:clear` មុន។
 

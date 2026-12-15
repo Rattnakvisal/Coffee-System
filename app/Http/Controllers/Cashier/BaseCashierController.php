@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -422,6 +423,35 @@ class BaseCashierController extends Controller
     protected function makeCartItemKey(int $productId, string $size, int $sugar): string
     {
         return $productId.'-'.$size.'-'.$sugar;
+    }
+
+    // Call inside the same transaction that records the payment.
+    protected function recordSale(
+        Request $request,
+        array $cartState,
+        string $orderNumber,
+        string $paymentMethod,
+        float $amountReceived,
+        float $changeAmount,
+        array $paymentDetails
+    ): void {
+        $orderPayload = $this->buildOrderPayload(
+            $request,
+            $cartState,
+            $orderNumber,
+            $paymentMethod,
+            $amountReceived,
+            $changeAmount,
+            $paymentDetails
+        );
+
+        $orderId = (int) DB::table('orders')->insertGetId($orderPayload);
+
+        DB::table('order_items')->insert(
+            $this->buildOrderItemRows($cartState['items'], $orderId)
+        );
+
+        $this->recordInventoryMoneyIn($request, $cartState['total'], $orderNumber, $paymentMethod);
     }
 
     protected function buildOrderPayload(

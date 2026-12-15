@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    config(['payments.khr_per_usd' => 4000, 'payments.card_enabled' => false]);
+    config(['payments.khr_per_usd' => 4000, 'payments.card_enabled' => false, 'payments.bakong.enabled' => false]);
     $cashier = User::factory()->create();
     CashierAttendance::query()->create([
         'cashier_id' => $cashier->id,

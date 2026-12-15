@@ -1,3 +1,4 @@
+@php($bakongEnabled = config('payments.bakong.enabled'))
 <form method="POST" action="{{ route('cashier.order.place') }}" class="js-place-order-form mt-5 space-y-4"
     data-order-total="{{ number_format($cartTotal, 2, '.', '') }}" data-exchange-rate="{{ $exchangeRate }}"
     data-cart-empty="{{ $cartItems->isEmpty() ? '1' : '0' }}">
@@ -80,45 +81,29 @@
                 <div class="mb-3 flex items-center justify-between gap-2">
                     <label for="payment-currency" class="payment-label">Collect payment in</label>
                     <select id="payment-currency" name="payment_currency" data-payment-currency class="rounded-lg border border-[#ebdcd2] bg-[#fbf8f5] px-2.5 py-1.5 text-xs font-bold text-[#705547]">
-                        <option value="KHR">KHR ៛</option><option value="USD">USD $</option>
+                        <option value="KHR">KHR ៛</option>
+                        <option value="USD" @selected($bakongEnabled && config('payments.bakong.currency') === 'USD')>USD $</option>
                     </select>
                 </div>
-                <div class="overflow-hidden rounded-xl border border-[#efd4d1] bg-[#fffaf9]">
-                    <div class="flex items-center justify-between bg-[#b91c1c] px-3 py-2 text-white">
-                        <span class="text-xs font-black tracking-widest">KHQR</span><span class="text-[10px]">Bakong</span>
-                    </div>
-                    <div class="p-3 text-center">
-                        <p class="truncate text-xs font-bold text-[#2c221e]">{{ config('payments.khqr.merchant_name') }}</p>
-                        <p data-digital-amount class="mt-1 text-2xl font-black text-[#2c221e]">៛{{ number_format($totalKhr) }}</p>
-                        @foreach (['KHR' => 'khr_image', 'USD' => 'usd_image'] as $currency => $imageKey)
-                            <div data-qr-currency="{{ $currency }}" @if ($currency === 'USD') hidden @endif>
-                                @if ($image = config('payments.khqr.'.$imageKey))
-                                    <img src="{{ $image }}" alt="{{ $currency }} KHQR for {{ config('payments.khqr.merchant_name') }}"
-                                        class="mx-auto mt-3 max-h-52 max-w-full rounded-lg object-contain">
-                                    <p class="mt-2 text-[10px] text-[#8a7265]">Scan with a KHQR-supported banking app.</p>
-                                @else
-                                    <div class="mt-3 flex items-center gap-2.5 rounded-lg border border-dashed border-[#e8c9c3] bg-white p-3 text-left">
-                                        <x-icon name="qr-code" class="h-6 w-6 shrink-0 text-[#b91c1c]" />
-                                        <p class="text-[11px] leading-relaxed text-[#73594b]">Ask the customer to scan the shop's <strong>{{ $currency }} KHQR stand</strong> and enter the amount above.</p>
-                                    </div>
-                                @endif
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-                <p class="mt-2 text-center text-[10px] text-[#8a7265]">ABA · ACLEDA · Wing · other KHQR apps</p>
+                @if ($bakongEnabled)
+                    @include('cashier.sidebar.payments.bakong')
+                @else
+                    @include('cashier.sidebar.payments.manual-khqr')
+                @endif
             </div>
             <div data-card-panel hidden class="rounded-xl bg-[#fbf5f0] p-3 text-xs leading-relaxed text-[#705547]">Collect <strong>${{ number_format($cartTotal, 2) }}</strong> on the card terminal, then enter its transaction reference.</div>
-            <div>
-                <label for="payment-reference" class="payment-label">Transaction reference <span class="text-rose-600">*</span></label>
-                <input id="payment-reference" name="payment_reference" type="text" maxlength="100" autocomplete="off"
-                    placeholder="From merchant transaction history" data-payment-reference class="payment-input mt-1.5 px-3" required>
-            </div>
-            <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
-                <input type="checkbox" name="payment_confirmed" value="1" data-payment-confirmed required class="mt-0.5 h-4 w-4 shrink-0 accent-emerald-700">
-                <span class="text-[11px] leading-relaxed text-emerald-900"><strong class="block">Payment received / បានទទួលប្រាក់</strong>I checked the shop's bank app and verified the amount and reference.</span>
-            </label>
-            <p class="text-[10px] leading-relaxed text-[#8a7265]">Cashier verification required. Confirm from the merchant account before completing the sale.</p>
+            <fieldset data-manual-payment class="min-w-0 space-y-3">
+                <div>
+                    <label for="payment-reference" class="payment-label">Transaction reference <span class="text-rose-600">*</span></label>
+                    <input id="payment-reference" name="payment_reference" type="text" maxlength="100" autocomplete="off"
+                        placeholder="From merchant transaction history" data-payment-reference class="payment-input mt-1.5 px-3" required>
+                </div>
+                <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+                    <input type="checkbox" name="payment_confirmed" value="1" data-payment-confirmed required class="mt-0.5 h-4 w-4 shrink-0 accent-emerald-700">
+                    <span class="text-[11px] leading-relaxed text-emerald-900"><strong class="block">Payment received / បានទទួលប្រាក់</strong>I checked the shop's bank app and verified the amount and reference.</span>
+                </label>
+                <p class="text-[10px] leading-relaxed text-[#8a7265]">Cashier verification required. Confirm from the merchant account before completing the sale.</p>
+            </fieldset>
         </fieldset>
     </fieldset>
 

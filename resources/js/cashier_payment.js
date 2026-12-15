@@ -1,3 +1,5 @@
+import { initBakong } from "./payments/bakong";
+
 export const formatRiel = (value) =>
     `៛${Math.max(0, Math.floor(value)).toLocaleString("en-US")}`;
 
@@ -43,9 +45,16 @@ export function initPaymentForm(scope = document, draft = null) {
         }
     }
 
+    const bakong = initBakong(form);
+    const manual = form.querySelector("[data-manual-payment]");
     const sync = () => {
         const method = form.querySelector('[name="payment_method"]:checked')?.value || "cash";
         const cash = method === "cash";
+        const automatic = method === "qr" && !!bakong;
+        manual.hidden = manual.disabled = automatic;
+        submit.hidden = automatic;
+        submit.classList.toggle("hidden", automatic);
+        if (bakong) bakong.hidden = !automatic;
         cashPanel.hidden = !cash;
         cashPanel.disabled = !cash;
         digitalPanel.hidden = cash;
@@ -82,9 +91,10 @@ export function initPaymentForm(scope = document, draft = null) {
             }
         } else {
             const currency = paymentCurrency.value;
+            if (automatic && bakong.dataset.active === "1") return;
             form.querySelector("[data-digital-amount]").textContent = currency === "KHR" ? formatRiel(Math.ceil(totalCents * rate / 100)) : formatUsd(totalCents / 100);
             form.querySelectorAll("[data-qr-currency]").forEach((panel) => { panel.hidden = panel.dataset.qrCurrency !== currency; });
-            ready = reference.value.trim().length > 0 && reference.validity.valid && confirmed.checked;
+            ready = !automatic && reference.value.trim().length > 0 && reference.validity.valid && confirmed.checked;
         }
 
         submit.disabled = empty || !ready || form.dataset.submitting === "1";

@@ -181,6 +181,12 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
 
     const submitCartFormAjax = async function (form, submitButton) {
         if (!form || form.dataset.submitting === "1") return;
+        const activeQr = cart?.querySelector('[data-bakong][data-active="1"]');
+        if (activeQr) {
+            openCart();
+            activeQr.scrollIntoView({ block: "nearest" });
+            return;
+        }
 
         form.dataset.submitting = "1";
         if (submitButton) {
@@ -233,6 +239,20 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
             form.dispatchEvent(new Event("payment:refresh"));
         }
     };
+
+    document.addEventListener("bakong:finished", (event) => {
+        const result = event.detail;
+        replaceCartHtml(result.cart_html);
+        const paid = result.status === "paid";
+        const message = paid
+            ? "បានទទួលប្រាក់ · Bakong verified · " + result.order_number
+            : result.status === "expired"
+                ? "KHQR expired. Check the bank history before requesting another payment."
+                : "KHQR closed. Do not scan the previous code.";
+        const form = cart.querySelector(".js-place-order-form");
+        setPlaceOrderFeedback(form, message, !paid);
+        form.querySelector("[data-place-order-feedback]")?.scrollIntoView({ block: "nearest" });
+    });
 
     initPlaceOrderForm(document);
 
@@ -679,6 +699,7 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
         const placeOrderForm = event.target.closest(".js-place-order-form");
         if (!placeOrderForm) return;
         event.preventDefault();
+        if (placeOrderForm.querySelector("[data-bakong]:not([hidden])")) return;
 
         const placeOrderButton =
             placeOrderForm.querySelector("[data-place-order]");

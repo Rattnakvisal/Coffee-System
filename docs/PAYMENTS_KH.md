@@ -8,38 +8,50 @@
 - ប្រព័ន្ធប្រៀបធៀបប្រាក់ទទួលដោយ integer arithmetic មុនបង្គត់ ដើម្បីកុំឱ្យប្រាក់មិនគ្រប់ក្លាយជាគ្រប់ពេលប្ដូរទៅ USD។
 - USD អនុញ្ញាត 2 ខ្ទង់ទសភាគ។ KHR ប្រើចំនួនគត់។ សរុប KHR បង្គត់ឡើងទៅ 1 រៀល និងប្រាក់អាប់ KHR បង្គត់ចុះទៅ 1 រៀល។ មិនមានការបង្គត់តាមក្រដាសប្រាក់ 100 រៀលដោយស្វ័យប្រវត្តិទេ។
 
-## KHQR / បាគង
+## Bakong KHQR ស្វ័យប្រវត្តិ
 
-1. ជ្រើស KHQR និងរូបិយប័ណ្ណ KHR ឬ USD។
-2. ឱ្យអតិថិជន scan KHQR ពិតរបស់ហាង តាមរូបិយប័ណ្ណដែលបានជ្រើស និងបង់តាមចំនួនបង្ហាញ។
-3. Cashier ពិនិត្យក្នុង app ធនាគាររបស់ហាងថាបានទទួលប្រាក់ពិត ចំនួនទឹកប្រាក់ត្រូវ និង transaction reference ត្រូវ។
-4. បញ្ចូល reference រួចធីក «Payment received / បានទទួលប្រាក់» មុនបញ្ចប់ order។
+1. Check-in នៅទំព័រ Attendance រួចបន្ថែមផលិតផលទៅក្នុងកន្ត្រក។
+2. ជ្រើស **KHQR** និង USD ឬ KHR។ ពិនិត្យទឹកប្រាក់ រួចចុច **Generate KHQR**។ តម្លៃ និងអត្រាប្ដូរប្រាក់ត្រូវបានកំណត់ដោយ server។
+3. ឱ្យអតិថិជនស្កេន QR ក្នុងរយៈពេល ៣ នាទី។ បើកទំព័រ Cashier ទុក។ ប្រព័ន្ធពិនិត្យជាមួយ Bakong ប្រហែលរៀងរាល់ ៣ វិនាទី។ បើ refresh ក្នុង session ដដែល ប្រព័ន្ធបន្តពិនិត្យ QR ចាស់។
+4. រង់ចាំសារ **បានទទួលប្រាក់ · Bakong verified** និងលេខ order។ ប្រព័ន្ធផ្ទៀងផ្ទាត់គណនីទទួល រូបិយប័ណ្ណ ចំនួនប្រាក់ និង transaction hash រួចរក្សាទុក order និងចំណូលតែមួយដង។ ពិនិត្យ reference នៅ **Order History**។
 
-នេះជាការបញ្ជាក់ដោយ cashier តាមជម្រើសរបស់ម្ចាស់ project។ មិនទាន់មានការភ្ជាប់ bank API ឬពិនិត្យការទូទាត់ស្វ័យប្រវត្តិទេ។ បើប្ដូររូបិយប័ណ្ណ ឬ cart ការបញ្ជាក់នឹងត្រូវធ្វើឡើងវិញ។ ប្រព័ន្ធមិនបង្កើត QR គំរូសម្រាប់ទទួលប្រាក់ទេ។ បើមិនបានកំណត់រូប QR វាប្រាប់ឱ្យប្រើ KHQR stand របស់ហាង។
+### បើមានបញ្ហា
 
-## កំណត់ក្នុង .env
+- ពេលមាន QR កំពុងរង់ចាំ ប្រព័ន្ធផ្អាកការកែប្រែកន្ត្រក និងការប្ដូរវិធីបង់ប្រាក់។ ចុច **Cancel payment** តែពេលប្រាកដថាអតិថិជនមិនបានបង់។ Server ពិនិត្យម្តងចុងក្រោយមុនបិទ។ ការបិទនៅ POS មិនអាចលុប QR ដែលអតិថិជនបានថតទុក ឬបង្វិលប្រាក់បានទេ។
+- បើដាច់អ៊ីនធឺណិត ឬ Bakong មិនឆ្លើយ សូមចុច **Retry verification**។ បើ token ផុតកំណត់ សូមប្ដូរ token លើ server រួចរត់ `php artisan config:clear`។
+- ការពិនិត្យស្វ័យប្រវត្តិដំណើរការពេលទំព័រ Cashier បើក។ បើ session ផុតកំណត់ ឬធនាគារកាត់ប្រាក់ក្រោយពេល QR ផុតកំណត់ ឬបិទរួច សូមផ្ទៀងផ្ទាត់ប្រវត្តិគណនីហាងជាមួយ Order History មុនស្នើឱ្យអតិថិជនបង់ម្ដងទៀត។
+
+## ការកំណត់សម្រាប់ម៉ាស៊ីនថ្មី
 
 ```dotenv
-# អត្រារបស់ហាង មិនមែនអត្រា NBC ដែលទាញយកស្វ័យប្រវត្តិទេ
 POS_KHR_PER_USD=4000
-POS_KHQR_MERCHANT_NAME="Purr's Coffee"
-POS_KHQR_KHR_IMAGE=/images/payments/khqr-khr.png
-POS_KHQR_USD_IMAGE=/images/payments/khqr-usd.png
 POS_CARD_ENABLED=false
+BAKONG_ENVIRONMENT=production
+BAKONG_API_TOKEN=
+BAKONG_ACCOUNT_ID=
+BAKONG_MERCHANT_NAME=
+BAKONG_MERCHANT_CITY="Phnom Penh"
+BAKONG_CURRENCY=USD
 ```
 
-ប្រើរូប KHQR ពិតដែលចេញដោយធនាគាររបស់ហាង និងអនុញ្ញាតឱ្យអតិថិជនបញ្ចូលចំនួនប្រាក់។ ដាក់រូបក្នុង `public/images/payments/` រួចកំណត់ path ខាងលើ។ ទុក image setting ទទេ ប្រសិនបើប្រើ QR stand នៅ counter។ កុំប្រើ QR ដែលចាក់ចំនួនប្រាក់ថេរសម្រាប់គ្រប់ order។
+បញ្ចូល token និងព័ត៌មានគណនីពិតក្នុង `.env` លើ server ប៉ុណ្ណោះ។ កុំដាក់ token ក្នុង JavaScript, `VITE_*` ឬ Git។ `production` ជាបរិស្ថានទទួលប្រាក់ពិត។ សម្រាប់សាកល្បង ប្រើ `sit` ជាមួយគណនី និង token សាកល្បង។ `BAKONG_CURRENCY` ជារូបិយប័ណ្ណដែលជ្រើសជាមុន។
 
-បើប្រើ configuration cache ក្រោយប្ដូរ .env សូមរត់ `php artisan config:clear`។ កំណត់ `POS_CARD_ENABLED=true` តែពេលហាងមាន card terminal សម្រាប់ទទួលប្រាក់។ Card ក៏ទាមទារ transaction reference និងការបញ្ជាក់ដោយ cashier ដែរ។
-
-## ទិន្នន័យ order
-
-Sales report និង inventory money-in នៅតែគិតជា USD។ `orders.payment_details` រក្សាទុកអត្រានៅពេលលក់ ប្រាក់ USD/KHR ដែលទទួល រូបិយប័ណ្ណប្រាក់អាប់ ឬ KHQR reference និងពេលបញ្ជាក់។ ទិន្នន័យ order ចាស់នៅដដែល ហើយ column ថ្មីអនុញ្ញាត null។ Order History បង្ហាញ KHQR, រូបិយប័ណ្ណ, reference និងប្រាក់អាប់សម្រាប់ order ថ្មី។
-
-Migration សម្រាប់ environment ផ្សេង៖
+ប្រព័ន្ធប្រើ Individual KHQR ជាមួយ Bakong Account ID។ បើធនាគារផ្ដល់ Merchant ID និង Acquiring Bank សូមបំពេញ `BAKONG_MERCHANT_ID` និង `BAKONG_ACQUIRING_BANK` ទាំងពីរដើម្បីប្រើ Merchant KHQR។
 
 ```powershell
-php artisan migrate --path=database/migrations/2026_10_31_000000_add_payment_details_to_orders_table.php
+composer install
+npm ci
+php artisan config:clear
+php artisan migrate
+npm run build
 ```
 
-ប្រភពផ្លូវការ៖ [NBC / Bakong — KHQR](https://bakong.nbc.gov.kh/en/) និង [PPCBank — KHQR, KHR និង USD](https://www.ppcbank.com.kh/ppcbank-khqr/)។ KHQR ជាស្តង់ដារ QR រួមសម្រាប់អ្នកផ្ដល់សេវាដែលចូលរួម ដូច្នេះមិនចាំបាច់បែងចែក ABA, ACLEDA និង Wing ជា payment method ផ្សេងគ្នាទេ។
+ពេលមាន token ឬ Account ID ប្រព័ន្ធបិទការបញ្ជាក់ KHQR ដោយដៃ។ បើទាំងពីរទទេ អាចប្រើរូប QR របស់ធនាគារ តាម `POS_KHQR_USD_IMAGE` និង `POS_KHQR_KHR_IMAGE` ឬ QR stand។ ក្នុងករណីនេះ cashier ត្រូវពិនិត្យប្រវត្តិធនាគារ បញ្ចូល reference និងធីកបញ្ជាក់។ Card ត្រូវការ `POS_CARD_ENABLED=true` និងការបញ្ជាក់ដោយដៃ។
+
+## ឯកសារ និងទិន្នន័យ
+
+- `app/Services/Payments/Bakong/KhqrGenerator.php` បង្កើត QR ហើយ `BakongClient.php` ទាក់ទង [Bakong Open API របស់ NBC](https://bakong.nbc.gov.kh/download/KHQR/integration/Bakong%20Open%20API%20Document.pdf) តាម `POST /v1/check_transaction_by_md5`។
+- `app/Http/Controllers/Cashier/BakongPaymentController.php` គ្រប់គ្រងការចាប់ផ្តើម ពិនិត្យ បិទ និងបញ្ចប់ការលក់។ តារាង `bakong_payments` រក្សាទុកកន្ត្រកនៅពេលបង្កើត QR ស្ថានភាព និងលេខ order។ Transaction hash មាន unique index។
+- `resources/views/cashier/sidebar/payments/` និង `resources/js/payments/bakong.js` បង្ហាញ QR និងពិនិត្យស្ថានភាព។ QR ត្រូវបានគូរនៅក្នុង browser។
+- `orders.payment_details` រក្សាទុករូបិយប័ណ្ណ ចំនួនប្រាក់ អត្រាប្ដូរប្រាក់ reference និងពេលបញ្ជាក់។ របាយការណ៍ និងចំណូលនៅតែគិតជា USD។
+- `php artisan test --filter=BakongPaymentTest` ប្រើទិន្នន័យសាកល្បង និងចម្លើយ API ក្លែង។

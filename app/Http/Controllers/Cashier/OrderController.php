@@ -12,9 +12,18 @@ use Illuminate\Validation\Rule;
 
 class OrderController extends BaseCashierController
 {
+    private function guardCheckout(Request $request): RedirectResponse|JsonResponse|null
+    {
+        if ($request->session()->has('bakong_payment_id')) {
+            return $this->orderFailureResponse($request, 'Finish or cancel the pending KHQR payment first.');
+        }
+
+        return $this->ensureAttendanceChecked($request);
+    }
+
     public function addToCart(Request $request): RedirectResponse|JsonResponse
     {
-        if ($attendanceGuard = $this->ensureAttendanceChecked($request)) {
+        if ($attendanceGuard = $this->guardCheckout($request)) {
             return $attendanceGuard;
         }
 
@@ -59,7 +68,7 @@ class OrderController extends BaseCashierController
 
     public function incrementCartItem(Request $request, string $itemKey): RedirectResponse|JsonResponse
     {
-        if ($attendanceGuard = $this->ensureAttendanceChecked($request)) {
+        if ($attendanceGuard = $this->guardCheckout($request)) {
             return $attendanceGuard;
         }
 
@@ -75,7 +84,7 @@ class OrderController extends BaseCashierController
 
     public function decrementCartItem(Request $request, string $itemKey): RedirectResponse|JsonResponse
     {
-        if ($attendanceGuard = $this->ensureAttendanceChecked($request)) {
+        if ($attendanceGuard = $this->guardCheckout($request)) {
             return $attendanceGuard;
         }
 
@@ -98,12 +107,17 @@ class OrderController extends BaseCashierController
 
     public function placeOrder(Request $request, PosPaymentService $payments): RedirectResponse|JsonResponse
     {
-        if ($attendanceGuard = $this->ensureAttendanceChecked($request)) {
+        if ($attendanceGuard = $this->guardCheckout($request)) {
             return $attendanceGuard;
         }
 
+        $methods = config('payments.card_enabled') ? self::PAYMENT_METHODS : ['cash', 'qr'];
+        if (config('payments.bakong.enabled')) {
+            $methods = array_diff($methods, ['qr']);
+        }
+
         $validated = $request->validate([
-            'payment_method' => ['required', Rule::in(config('payments.card_enabled') ? self::PAYMENT_METHODS : ['cash', 'qr'])],
+            'payment_method' => ['required', Rule::in($methods)],
             'amount_received' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999.99'],
             'amount_received_khr' => ['nullable', 'integer', 'min:0', 'max:999999999'],
             'change_currency' => ['nullable', Rule::in(['USD', 'KHR'])],
@@ -130,33 +144,9 @@ class OrderController extends BaseCashierController
         $paymentDetails = $settlement['details'] + ['confirmed_by' => $request->user()?->id];
         $orderNumber = $this->generateOrderNumber();
 
-        DB::transaction(function () use (
-            $request,
-            $cartState,
-            $orderNumber,
-            $paymentMethod,
-            $amountReceived,
-            $changeAmount,
-            $paymentDetails
-        ): void {
-            $orderPayload = $this->buildOrderPayload(
-                $request,
-                $cartState,
-                $orderNumber,
-                $paymentMethod,
-                $amountReceived,
-                $changeAmount,
-                $paymentDetails
-            );
-
-            $orderId = (int) DB::table('orders')->insertGetId($orderPayload);
-
-            DB::table('order_items')->insert(
-                $this->buildOrderItemRows($cartState['items'], $orderId)
-            );
-
-            $this->recordInventoryMoneyIn($request, $cartState['total'], $orderNumber, $paymentMethod);
-        });
+        DB::transaction(fn () => $this->recordSale(
+            $request, $cartState, $orderNumber, $paymentMethod, $amountReceived, $changeAmount, $paymentDetails
+        ));
 
         $request->session()->forget(self::CART_SESSION_KEY);
         $refreshedCartState = $this->buildCartState($request);

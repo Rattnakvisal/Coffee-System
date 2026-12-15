@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Cashier\AttendanceController as CashierAttendanceController;
+use App\Http\Controllers\Cashier\BakongPaymentController;
 use App\Http\Controllers\Cashier\HistoryController as CashierHistoryController;
 use App\Http\Controllers\Cashier\OrderController as CashierOrderController;
 use App\Http\Controllers\Cashier\WorkspaceController as CashierWorkspaceController;
@@ -19,7 +20,7 @@ $activeRoles = function (): Collection {
     return Role::query()->active()->orderBy('name')->get();
 };
 
-Route::get('/', [CashierWorkspaceController::class, 'index'])->name('welcome');
+Route::get('/', [CashierWorkspaceController::class, 'index'])->block(15)->name('welcome');
 
 Route::get('/login', function () use ($activeRoles) {
     $roles = $activeRoles()->whereIn('slug', ['admin'])->values();
@@ -98,15 +99,20 @@ Route::match(['GET', 'POST'], '/logout', function (Request $request) {
 Route::prefix('cashier')
     ->name('cashier.')
     ->group(function (): void {
-        Route::get('/', [CashierWorkspaceController::class, 'index'])->name('index');
+        Route::get('/', [CashierWorkspaceController::class, 'index'])->block(15)->name('index');
         Route::get('/attendance', [CashierAttendanceController::class, 'attendance'])->name('attendance');
         Route::get('/history', [CashierHistoryController::class, 'history'])->name('history');
         Route::post('/attendance/check', [CashierAttendanceController::class, 'checkAttendance'])->name('attendance.check');
         Route::post('/dashboard', [CashierWorkspaceController::class, 'goToDashboard'])->name('dashboard.go');
-        Route::post('/cart/add', [CashierOrderController::class, 'addToCart'])->name('cart.add');
-        Route::post('/cart/{itemKey}/increment', [CashierOrderController::class, 'incrementCartItem'])->name('cart.increment');
-        Route::post('/cart/{itemKey}/decrement', [CashierOrderController::class, 'decrementCartItem'])->name('cart.decrement');
-        Route::post('/order/place', [CashierOrderController::class, 'placeOrder'])->name('order.place');
+        Route::post('/payments/bakong', [BakongPaymentController::class, 'store'])
+            ->block(15)->middleware('throttle:12,1,bakong-create')->name('bakong.store');
+        Route::post('/payments/bakong/{payment}/check', [BakongPaymentController::class, 'check'])
+            ->whereUuid('payment')->block(15)->middleware('throttle:60,1,bakong-check')->name('bakong.check');
+
+        Route::post('/cart/add', [CashierOrderController::class, 'addToCart'])->block(15)->name('cart.add');
+        Route::post('/cart/{itemKey}/increment', [CashierOrderController::class, 'incrementCartItem'])->block(15)->name('cart.increment');
+        Route::post('/cart/{itemKey}/decrement', [CashierOrderController::class, 'decrementCartItem'])->block(15)->name('cart.decrement');
+        Route::post('/order/place', [CashierOrderController::class, 'placeOrder'])->block(15)->name('order.place');
     });
 
 require __DIR__.'/admin.php';
