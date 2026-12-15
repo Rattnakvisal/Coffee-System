@@ -12,7 +12,7 @@
 - [បច្ចេកវិទ្យា និងតម្រូវការ](#requirements)
 - [ដំឡើងលើម៉ាស៊ីនផ្ទាល់](#local-setup)
 - [ដំឡើងជាមួយ Docker](#docker-setup)
-- [ទិន្នន័យ និងគណនីសាកល្បង](#demo-data-and-accounts)
+- [គណនី Admin](#admin-login)
 - [របៀបប្រើប្រាស់](#usage)
 - [កំណត់ការទូទាត់](#payment-configuration)
 - [រចនាសម្ព័ន្ធ Project](#project-structure)
@@ -114,7 +114,7 @@ php artisan migrate --seed
 php artisan storage:link
 ```
 
-`storage:link` អនុញ្ញាតឱ្យ browser បង្ហាញរូបផលិតផល និង profile ដែល upload ទៅ `storage/app/public`។ សម្រាប់ database ដែលមានទិន្នន័យប្រើប្រាស់រួច សូមប្រើ `php artisan migrate` ហើយអាន [ចំណាំអំពី seeder](#demo-data-and-accounts) មុនបន្ថែម demo data។
+`storage:link` អនុញ្ញាតឱ្យ browser បង្ហាញរូបផលិតផល និង profile ដែល upload ទៅ `storage/app/public`។ សូមអាន [ការណែនាំសម្រាប់ចូលជា Admin](#admin-login)។
 
 ### 4. ដំណើរការ project
 
@@ -167,11 +167,13 @@ DB_PASSWORD: laravel
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up -d --build
 docker compose exec app php artisan config:clear
-docker compose exec app php artisan migrate --seed
+docker compose exec app php artisan migrate
 docker compose exec app php artisan storage:link
 ```
 
-Entrypoint ដំឡើង Composer dependencies បើមិនទាន់មាន និងបង្កើត `APP_KEY` បើវាទទេ។ Migration និង frontend build ត្រូវរត់ដោយឡែក។
+ពេល container `app` ចាប់ផ្ដើម វារត់ `composer install` លើកដំបូង និងពេល `composer.json` ឬ `composer.lock` ផ្លាស់ប្ដូរ ទោះបីប្រើ volume `vendor_data` ចាស់ក៏ដោយ។ វាបង្កើត `APP_KEY` បើវាទទេ។ សូមអាន [ការណែនាំសម្រាប់ចូលជា Admin](#admin-login)។
+
+បើទាញកូដថ្មីពេល Docker កំពុងដំណើរការ សូមរត់ `docker compose restart app` ហើយរង់ចាំឱ្យ Composer បញ្ចប់ មុនរត់ `docker compose exec app php artisan migrate`។ សម្រាប់ KHQR សូមពិនិត្យ `docker compose exec app php artisan migrate:status` ឱ្យប្រាកដថា `add_payment_details_to_orders_table` និង `create_bakong_payments_table` បង្ហាញ `Ran`។
 
 ### 3. Build frontend assets
 
@@ -203,33 +205,17 @@ docker compose down
 
 `docker compose down` ទុក database volume នៅដដែល។ ជៀសវាងបន្ថែម `-v` ប្រសិនបើចង់រក្សាទិន្នន័យ។ Redis និង Mailpit មិនមានជា service ក្នុង Compose បច្ចុប្បន្នទេ។
 
-## Demo Data and Accounts
+## Admin Login
 
-[DatabaseSeeder.php](database/seeders/DatabaseSeeder.php) រៀបចំទិន្នន័យដូចខាងក្រោម៖
+[DatabaseSeeder.php](database/seeders/DatabaseSeeder.php) បង្កើតតែគណនី Admin មួយសម្រាប់ចូលតាម [`/login/admin`](http://127.0.0.1:8001/login/admin)។ Migration `ensure_default_users_exist` ក៏បង្កើតគណនីនេះនៅពេលដំឡើងថ្មីដែរ។ បើមាន Admin រួច ការរត់ seed ម្ដងទៀតរក្សា email និង password បច្ចុប្បន្ន ហើយមិនបង្កើត Admin បន្ថែមទេ។
 
-- តួនាទី **Admin** និង **Cashier**។
-- Admin ម្នាក់ និង cashier ពីរនាក់។
-- Categories ចំនួន **5** និងផលិតផលគំរូចំនួន **9** ជាមួយតម្លៃតាមទំហំ រូបភាព និង discounts។
-- Attendance សម្រាប់ Dara Sok នៅថ្ងៃដែលរត់ seeder។
-- Orders គំរូចំនួន **2** ប្រសិនបើតារាង `orders` មិនទាន់មានទិន្នន័យ។
+| Email ដំបូង | Password ដំបូង |
+| --- | --- |
+| `admin@coffee.test` | `admin12345` |
 
-| តួនាទី | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@coffee.test` | `admin12345` |
-| Cashier — Dara Sok | `dara.sok@coffee.test` | `password123` |
-| Cashier — Sreypov Meas | `sreypov.meas@coffee.test` | `password123` |
+សូមប្ដូរ password ក្នុង Settings ក្រោយចូលលើកដំបូង។ បើត្រូវការបង្កើត Admin ក្រោយ migrate សូមរត់ `php artisan db:seed` ឬ `docker compose exec app php artisan db:seed` សម្រាប់ Docker។
 
-**Admin ចូលតាម `/login/admin`។** Cashier records ប្រើសម្រាប់ attendance និងទិន្នន័យពាក់ព័ន្ធ; project បច្ចុប្បន្នមិនមានទំព័រ `/login/cashier` ទេ។
-
-Migration ក៏បង្កើត default Admin ដោយឡែកផងដែរ។ Password ក្នុងតារាងគឺសម្រាប់គណនីដែលទើបបង្កើត; បើបានប្ដូរ password រួច ត្រូវប្រើតម្លៃថ្មី។ ប្ដូរ default Admin password ក្នុង Settings មុនប្រើជាក់ស្ដែង។
-
-សម្រាប់បន្ថែម demo data ក្រោយ migrate រួច៖
-
-```powershell
-php artisan db:seed
-```
-
-**ចំណាំ៖** Seeder ប្រើ `updateOrCreate` សម្រាប់ផលិតផលគំរូ ដូច្នេះការរត់ម្ដងទៀតអាចកែតម្លៃ រូបភាព និងព័ត៌មានរបស់ផលិតផលដែលមាន slug ដូចគ្នា។ រូបភាពគំរូខ្លះទាញពី Unsplash ដូច្នេះត្រូវការអ៊ីនធឺណិតសម្រាប់បង្ហាញ។
+Seeder មិនបន្ថែម Cashier, Attendance, Categories, Products ឬ Orders គំរូទេ។ ទិន្នន័យដែលមានស្រាប់នៅដដែល។ សម្រាប់ហាងថ្មី សូមចូលជា Admin ដើម្បីបង្កើត Cashier ប្រភេទផលិតផល និងផលិតផល មុនសាកល្បងលក់។
 
 ## Usage
 
@@ -290,7 +276,7 @@ Coffee-System/
 ├── config/payments.php       # USD/KHR, KHQR and card configuration
 ├── database/
 │   ├── migrations/           # Schema and default roles/admin
-│   └── seeders/              # Demo users, products and orders
+│   └── seeders/              # Initial admin login
 ├── docker/                   # PHP entrypoint and Nginx configuration
 ├── docs/PAYMENTS_KH.md        # Payment guide in Khmer
 ├── resources/
