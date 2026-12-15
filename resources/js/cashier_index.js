@@ -7,6 +7,8 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
     let cart = document.querySelector("[data-cashier-cart]");
     const openMenuButton = document.querySelector("[data-cashier-open-menu]");
     const openCartButton = document.querySelector("[data-cashier-open-cart]");
+    const mobileCartBadge = document.querySelector("[data-mobile-cart-badge]");
+    const mobileCartTotal = document.querySelector("[data-mobile-cart-total]");
     const productCartForms = document.querySelectorAll(".js-product-cart-form");
     const searchForm = document.querySelector("[data-cashier-search-form]");
     const searchSuggestionsRaw = searchForm
@@ -21,6 +23,9 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
     const searchInput = searchForm
         ? searchForm.querySelector("[data-cashier-search-input]")
         : null;
+    const searchClearButton = searchForm
+        ? searchForm.querySelector("[data-cashier-search-clear]")
+        : null;
     const searchDropdown = searchForm
         ? searchForm.querySelector("[data-cashier-search-dropdown]")
         : null;
@@ -33,10 +38,14 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
     const productCards = document.querySelectorAll(
         "[data-cashier-product-card]",
     );
+    const visibleCountBadge = document.querySelector(
+        "[data-visible-product-count]",
+    );
     const searchNoResults = document.querySelector(
         "[data-cashier-search-no-results]",
     );
     let applyProductSearchFilter = function () {};
+
     const historyFilterOpenButton = document.querySelector(
         "[data-history-filter-open]",
     );
@@ -79,6 +88,21 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
         if (!loadingOverlay) return;
         loadingOverlay.classList.add("hidden");
         loadingOverlay.classList.remove("flex");
+    };
+
+    const syncMobileCartSummary = function (cartEl) {
+        if (!cartEl) return;
+        const count = Number(cartEl.dataset.cartItemCount || 0);
+        const total = Number(cartEl.dataset.cartTotal || 0);
+
+        if (mobileCartBadge) {
+            mobileCartBadge.textContent = String(count);
+            mobileCartBadge.classList.toggle("hidden", count <= 0);
+        }
+        if (mobileCartTotal) {
+            mobileCartTotal.textContent = `· $${total.toFixed(2)}`;
+            mobileCartTotal.classList.toggle("hidden", count <= 0);
+        }
     };
 
     const closeHistoryFilter = function () {
@@ -142,16 +166,27 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
         if (!message) {
             feedback.classList.add("hidden");
             feedback.textContent = "";
-            feedback.classList.remove("text-emerald-700", "text-red-600");
+            feedback.classList.remove(
+                "text-emerald-700",
+                "text-rose-700",
+                "bg-emerald-50",
+                "bg-rose-50",
+                "border",
+                "border-emerald-200",
+                "border-rose-200",
+            );
             return;
         }
 
         feedback.textContent = message;
         feedback.classList.remove("hidden");
+        feedback.classList.add("border");
         feedback.classList.toggle("text-emerald-700", !isError);
-        feedback.classList.toggle("text-red-600", !!isError);
+        feedback.classList.toggle("text-rose-700", !!isError);
         feedback.classList.toggle("bg-emerald-50", !isError);
-        feedback.classList.toggle("bg-red-50", !!isError);
+        feedback.classList.toggle("bg-rose-50", !!isError);
+        feedback.classList.toggle("border-emerald-200", !isError);
+        feedback.classList.toggle("border-rose-200", !!isError);
     };
 
     const initPlaceOrderForm = initPaymentForm;
@@ -175,6 +210,7 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
         cart.replaceWith(nextCart);
         cart = nextCart;
         initPlaceOrderForm(nextCart, draft);
+        syncMobileCartSummary(nextCart);
         nextCart.scrollTop = previousScroll;
         window.refreshLucideIcons?.();
     };
@@ -183,8 +219,7 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
         if (!form || form.dataset.submitting === "1") return;
         const activeQr = cart?.querySelector('[data-bakong][data-active="1"]');
         if (activeQr) {
-            openCart();
-            activeQr.scrollIntoView({ block: "nearest" });
+            activeQr.dispatchEvent(new CustomEvent("bakong:show"));
             return;
         }
 
@@ -227,7 +262,11 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
             }
 
             if (form.matches(".js-place-order-form")) {
-                return { ok: false, message: "The order could not be confirmed. Check order history before trying again." };
+                return {
+                    ok: false,
+                    message:
+                        "The order could not be confirmed. Check order history before trying again.",
+                };
             }
             form.submit();
             return null;
@@ -249,12 +288,15 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
             : result.status === "expired"
                 ? "KHQR expired. Check the bank history before requesting another payment."
                 : "KHQR closed. Do not scan the previous code.";
-        const form = cart.querySelector(".js-place-order-form");
+        const form = cart?.querySelector(".js-place-order-form");
         setPlaceOrderFeedback(form, message, !paid);
-        form.querySelector("[data-place-order-feedback]")?.scrollIntoView({ block: "nearest" });
+        form?.querySelector("[data-place-order-feedback]")?.scrollIntoView({
+            block: "nearest",
+        });
     });
 
     initPlaceOrderForm(document);
+    syncMobileCartSummary(cart);
 
     if (
         searchForm &&
@@ -372,6 +414,10 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
         searchInput.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
                 closeSearchDropdown();
+                if (searchInput.value !== "") {
+                    searchInput.value = "";
+                    applyProductSearchFilter();
+                }
                 return;
             }
 
@@ -403,6 +449,15 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
             }
         });
 
+        if (searchClearButton) {
+            searchClearButton.addEventListener("click", function () {
+                searchInput.value = "";
+                closeSearchDropdown();
+                applyProductSearchFilter();
+                searchInput.focus();
+            });
+        }
+
         searchResults.addEventListener("mousedown", function (event) {
             const targetButton = event.target.closest(
                 "[data-suggestion-value]",
@@ -430,6 +485,20 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
 
             closeSearchDropdown();
         });
+
+        // Quick "/" keyboard shortcut to jump straight to POS search
+        document.addEventListener("keydown", function (event) {
+            if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) {
+                return;
+            }
+            const tag = document.activeElement?.tagName;
+            if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+                return;
+            }
+            event.preventDefault();
+            searchInput.focus();
+            searchInput.select();
+        });
     }
 
     if (searchInput && productCards.length) {
@@ -438,6 +507,10 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
                 .trim()
                 .toLowerCase();
             let visibleCount = 0;
+
+            if (searchClearButton) {
+                searchClearButton.classList.toggle("hidden", query === "");
+            }
 
             productCards.forEach(function (card) {
                 const searchText = String(card.dataset.searchText || "");
@@ -448,6 +521,11 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
                     visibleCount += 1;
                 }
             });
+
+            if (visibleCountBadge) {
+                visibleCountBadge.textContent =
+                    visibleCount + (visibleCount === 1 ? " item" : " items");
+            }
 
             if (searchNoResults) {
                 searchNoResults.classList.toggle(
@@ -463,21 +541,24 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
     }
 
     productCartForms.forEach(function (form) {
+        const card = form.closest("[data-cashier-product-card]");
         const qtyInput = form.querySelector(".js-product-qty-input");
         const qtyLabel = form.querySelector(".js-product-qty-label");
         const decreaseButton = form.querySelector(".js-product-qty-decrease");
         const increaseButton = form.querySelector(".js-product-qty-increase");
-        const priceLabel = form
-            .closest(".rounded-3xl")
-            ?.querySelector(".js-size-price-label");
-        const basePriceLabel = form
-            .closest(".rounded-3xl")
-            ?.querySelector(".js-size-base-price-label");
+        const priceLabel = card?.querySelector(".js-size-price-label");
+        const basePriceLabel = card?.querySelector(".js-size-base-price-label");
+        const khrLabel = card?.querySelector(".js-size-khr-label");
         const sizeInput = form.querySelector(".js-size-input");
         const sizeLabel = form.querySelector(".js-size-label");
         const sizeButtons = form.querySelectorAll(".js-size-option");
+        const sugarInput = form.querySelector(".js-sugar-input");
         const sugarRange = form.querySelector(".js-sugar-range");
+        const sugarButtons = form.querySelectorAll(".js-sugar-option");
         const sugarLabel = form.querySelector(".js-sugar-label");
+        const addButton = form.querySelector(".js-add-to-cart-btn");
+        const addButtonLabel = addButton?.querySelector("[data-add-btn-label]");
+        const exchangeRate = Number(form.dataset.exchangeRate || 4000);
         const hasActiveSizesAttr = form.hasAttribute("data-active-sizes");
         const activeSizesRaw = form.dataset.activeSizes || "[]";
         let activeSizes = [];
@@ -522,17 +603,30 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
         const formatPrice = function (value) {
             return (
                 "$" +
-                Number(value || 0).toLocaleString(undefined, {
+                Number(value || 0).toLocaleString("en-US", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                 })
             );
         };
 
+        const syncAddButtonLabel = function () {
+            if (!addButtonLabel) return;
+            if (!activeSizes.length) {
+                addButtonLabel.textContent = "Unavailable";
+                return;
+            }
+            const currentSize = sizeInput?.value || activeSizes[0];
+            const unitPrice = sizePrices[currentSize] || 0;
+            const qty = Math.max(1, Number(qtyInput.value) || 1);
+            addButtonLabel.textContent = "Add · " + formatPrice(unitPrice * qty);
+        };
+
         const syncQty = function (value) {
             const nextQty = Math.min(99, Math.max(1, Number(value) || 1));
             qtyInput.value = String(nextQty);
             qtyLabel.textContent = String(nextQty);
+            syncAddButtonLabel();
         };
 
         const syncSize = function (value) {
@@ -549,6 +643,7 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
                     button.setAttribute("aria-pressed", "false");
                 });
 
+                syncAddButtonLabel();
                 return;
             }
 
@@ -579,32 +674,49 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
                 );
             });
 
+            const unitPrice = sizePrices[normalized];
             if (priceLabel) {
-                priceLabel.textContent = formatPrice(sizePrices[normalized]);
+                priceLabel.textContent = formatPrice(unitPrice);
+            }
+
+            if (khrLabel) {
+                const khr = Math.ceil((Math.round(unitPrice * 100) * exchangeRate) / 100);
+                khrLabel.textContent = formatRiel(khr);
             }
 
             if (basePriceLabel) {
                 const basePrice = baseSizePrices[normalized];
-                const finalPrice = sizePrices[normalized];
-                const hasDiscount = basePrice > finalPrice;
+                const hasDiscount = basePrice > unitPrice;
 
                 basePriceLabel.textContent = formatPrice(basePrice);
                 basePriceLabel.classList.toggle("hidden", !hasDiscount);
             }
+
+            syncAddButtonLabel();
         };
 
         const syncSugar = function (value) {
-            if (!sugarRange || !sugarLabel) return;
-
             const normalized = Math.min(100, Math.max(0, Number(value) || 0));
-            sugarRange.value = String(normalized);
-            sugarLabel.textContent = String(normalized);
-            sugarRange.style.background =
-                "linear-gradient(90deg, #f4a06b 0%, #f4a06b " +
-                normalized +
-                "%, #f6e2d4 " +
-                normalized +
-                "%, #f6e2d4 100%)";
+            if (sugarInput) {
+                sugarInput.value = String(normalized);
+            }
+            if (sugarRange) {
+                sugarRange.value = String(normalized);
+                sugarRange.style.background =
+                    "linear-gradient(90deg, #f4a06b 0%, #f4a06b " +
+                    normalized +
+                    "%, #f6e2d4 " +
+                    normalized +
+                    "%, #f6e2d4 100%)";
+            }
+            if (sugarLabel) {
+                sugarLabel.textContent = String(normalized);
+            }
+            sugarButtons.forEach(function (button) {
+                const isActive = Number(button.dataset.sugarPreset) === normalized;
+                button.classList.toggle("is-active", isActive);
+                button.setAttribute("aria-pressed", isActive ? "true" : "false");
+            });
         };
 
         decreaseButton.addEventListener("click", function () {
@@ -622,6 +734,12 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
             });
         });
 
+        sugarButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                syncSugar(button.dataset.sugarPreset);
+            });
+        });
+
         if (sugarRange) {
             sugarRange.addEventListener("input", function () {
                 syncSugar(sugarRange.value);
@@ -632,25 +750,30 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
             syncSize(sizeInput.value);
         }
 
-        if (sugarRange) {
-            syncSugar(sugarRange.value);
-        }
+        syncSugar(sugarInput ? sugarInput.value : sugarRange ? sugarRange.value : 50);
 
         form.addEventListener("submit", function (event) {
             event.preventDefault();
 
-            const addButton = form.querySelector(".js-add-to-cart-btn");
-            const originalText = addButton ? addButton.textContent : null;
-
-            if (addButton) {
-                addButton.textContent = "Adding...";
+            if (addButtonLabel) {
+                addButtonLabel.textContent = "Adding…";
             }
 
-            submitCartFormAjax(form, addButton).finally(function () {
-                if (addButton && originalText) {
-                    addButton.textContent = originalText;
-                }
-            });
+            submitCartFormAjax(form, addButton)
+                .then(function (payload) {
+                    if (payload && payload.ok) {
+                        syncQty(1);
+                        if (addButtonLabel) {
+                            addButtonLabel.textContent = "Added ✓";
+                            window.setTimeout(syncAddButtonLabel, 650);
+                        }
+                        return;
+                    }
+                    syncAddButtonLabel();
+                })
+                .catch(function () {
+                    syncAddButtonLabel();
+                });
         });
     });
 
@@ -703,18 +826,18 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
 
         const placeOrderButton =
             placeOrderForm.querySelector("[data-place-order]");
-        const buttonLabel = placeOrderForm.querySelector("[data-place-order-label]");
-        const originalLabel = buttonLabel
-            ? buttonLabel.textContent
-            : "";
+        const buttonLabel = placeOrderForm.querySelector(
+            "[data-place-order-label]",
+        );
+        const originalLabel = buttonLabel ? buttonLabel.textContent : "";
 
         setPlaceOrderFeedback(placeOrderForm, "", false);
 
         if (buttonLabel) {
-            buttonLabel.textContent = "Saving sale...";
+            buttonLabel.textContent = "Saving sale…";
         }
 
-        showLoading("Saving your order...");
+        showLoading("Saving your order…");
 
         submitCartFormAjax(placeOrderForm, placeOrderButton)
             .then(function (payload) {
@@ -740,18 +863,23 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
                         : "Order placed successfully.";
                 let message = successMessage;
                 if (Number(details.change_given) > 0) {
-                    const change = details.change_currency === "KHR"
-                        ? formatRiel(details.change_given)
-                        : "$" + Number(details.change_given).toFixed(2);
+                    const change =
+                        details.change_currency === "KHR"
+                            ? formatRiel(details.change_given)
+                            : "$" + Number(details.change_given).toFixed(2);
                     message += " Return change: " + change + ".";
                 }
                 hideLoading();
-                setPlaceOrderFeedback(cart.querySelector(".js-place-order-form"), message, false);
+                setPlaceOrderFeedback(
+                    cart.querySelector(".js-place-order-form"),
+                    message,
+                    false,
+                );
             })
             .finally(function () {
                 if (buttonLabel) {
                     buttonLabel.textContent =
-                        originalLabel || "Place an order";
+                        originalLabel || "Complete cash sale";
                 }
                 placeOrderForm.dispatchEvent(new Event("payment:refresh"));
             });
@@ -772,6 +900,13 @@ import { initPaymentForm, paymentDraft, formatRiel } from "./cashier_payment";
 
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
+            if (
+                document.querySelector(
+                    "[data-bakong-modal]:not([hidden]), [data-manual-khqr-modal]:not([hidden])",
+                )
+            ) {
+                return;
+            }
             closeAll();
         }
     });

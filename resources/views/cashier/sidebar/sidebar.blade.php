@@ -3,7 +3,7 @@
 @endphp
 
 <aside data-cashier-menu
-    class="anim-enter-left custom-scrollbar -translate-x-full overflow-y-auto border-r border-[#ebdcd2]/70 bg-white/90 backdrop-blur-xl p-5 sm:p-6 transition-transform duration-300 ease-out max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:w-[84vw] max-lg:max-w-[320px] max-lg:shadow-[16px_0_48px_rgba(43,33,27,0.14)] lg:sticky lg:top-0 lg:z-20 lg:col-span-3 lg:h-screen lg:max-h-screen lg:w-auto lg:max-w-none lg:translate-x-0 lg:self-start lg:shadow-none xl:col-span-2">
+    class="custom-scrollbar -translate-x-full overflow-y-auto border-r border-[#e7d8cd] bg-white p-5 transition-transform duration-200 ease-out max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:w-[84vw] max-lg:max-w-[300px] max-lg:shadow-[16px_0_48px_rgba(43,33,27,0.14)] lg:sticky lg:top-0 lg:z-20 lg:col-span-3 lg:h-screen lg:max-h-screen lg:w-auto lg:max-w-none lg:translate-x-0 lg:self-start lg:shadow-none xl:col-span-2">
     <div class="flex h-full flex-col justify-between">
         <div>
             <!-- Brand Section -->

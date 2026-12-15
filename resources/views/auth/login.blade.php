@@ -4,7 +4,7 @@
     @php($mode = 'signin')
 
     <style>
-        .auth-stage { min-height:100vh; display:grid; place-items:center; padding:2rem; overflow:hidden; background:radial-gradient(circle at 8% 10%,#fff0db,transparent 28%),radial-gradient(circle at 92% 88%,#dfe8ff,transparent 28%),#f4f3ef; font-family:'Avenir Next','Segoe UI',sans-serif }
+        .auth-stage { min-height:100vh; display:grid; place-items:center; padding:2rem; overflow:hidden; background:radial-gradient(circle at 8% 10%,#fff0db,transparent 28%),radial-gradient(circle at 92% 88%,#dfe8ff,transparent 28%),#f4f3ef; font-family:var(--font-sans) }
         .auth-shell { position:relative; width:min(1160px,100%); min-height:720px; overflow:hidden; border:1px solid #e5ddd5; border-radius:34px; background:#fffdf9; box-shadow:0 34px 85px -35px #0f172a66 }
         .auth-brand,.auth-panel { position:absolute; inset-block:0; width:50%; transition:transform .72s cubic-bezier(.77,0,.18,1),border-radius .72s cubic-bezier(.77,0,.18,1) }
         .auth-brand { left:0; z-index:3; display:flex; flex-direction:column; overflow:hidden; padding:44px; color:white; background:linear-gradient(145deg,#1e293b,#0f172a 48%,#334155); border-radius:0 120px 120px 0 }
@@ -37,8 +37,8 @@
         .remember { display:flex; gap:8px; color:#5f6571; font-size:13px }
         .error { margin-top:4px; color:#dc2626; font-size:12px }
         .alert { margin-top:16px; border:1px solid #fecaca; border-radius:12px; padding:10px; color:#b91c1c; background:#fff1f2; font-size:13px }
-        .submit { width:100%; margin-top:20px; border-radius:999px; padding:14px; color:white; background:linear-gradient(90deg,#1e293b,#475569); box-shadow:0 15px 28px -13px #0f172aaa; font-weight:900; transition:.2s }
-        .submit:hover { transform:translateY(-2px) }
+        .submit { width:100%; margin-top:20px; border-radius:999px; padding:14px; color:white; background:linear-gradient(90deg,#1e293b,#475569); box-shadow:0 12px 24px -14px #0f172aaa; font-weight:800; transition:background-color .15s, opacity .15s }
+        .submit:hover { opacity:.94 }
         .mobile-switch { display:none; margin-top:16px; text-align:center; font-size:13px }.mobile-switch button { color:#b45309; font-weight:900 }
         @media(max-width:800px){.auth-stage{padding:14px}.auth-shell{min-height:760px}.auth-brand{display:none}.auth-panel,.auth-shell[data-mode=signup] .auth-panel{left:0;width:100%;padding:25px;transform:none}.auth-form{width:min(440px,calc(100% - 38px))}.mobile-switch{display:block}}
         @media(prefers-reduced-motion:reduce){.auth-brand,.auth-panel,.auth-form{transition:none!important}}

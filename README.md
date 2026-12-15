@@ -88,7 +88,9 @@ CREATE DATABASE coffee CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 APP_NAME="Coffee System"
 APP_ENV=local
 APP_DEBUG=true
-APP_URL=http://127.0.0.1:8000
+APP_URL=http://127.0.0.1:8001
+SERVER_HOST=127.0.0.1
+SERVER_PORT=8001
 APP_TIMEZONE=Asia/Phnom_Penh
 
 DB_CONNECTION=mysql
@@ -119,7 +121,7 @@ php artisan storage:link
 បើក Terminal ទីមួយ៖
 
 ```powershell
-php artisan serve --host=127.0.0.1 --port=8000
+php artisan serve --host=127.0.0.1 --port=8001
 ```
 
 បើក Terminal ទីពីរ៖
@@ -130,11 +132,11 @@ npm run dev
 
 | ទំព័រ | អាសយដ្ឋាន |
 | --- | --- |
-| Cashier POS | <http://127.0.0.1:8000> |
-| Admin Login | <http://127.0.0.1:8000/login/admin> |
-| Admin Dashboard | <http://127.0.0.1:8000/admin> |
-| Cashier Attendance | <http://127.0.0.1:8000/cashier/attendance> |
-| Order History | <http://127.0.0.1:8000/cashier/history> |
+| Cashier POS | <http://127.0.0.1:8001> |
+| Admin Login | <http://127.0.0.1:8001/login/admin> |
+| Admin Dashboard | <http://127.0.0.1:8001/admin> |
+| Cashier Attendance | <http://127.0.0.1:8001/cashier/attendance> |
+| Order History | <http://127.0.0.1:8001/cashier/history> |
 
 បន្ទាប់ពីដំឡើងរួច អាចប្រើ `composer run dev` ដើម្បីបើក Laravel server, queue listener និង Vite ក្នុងពេលតែមួយ។
 
@@ -180,7 +182,7 @@ docker compose --profile frontend run --rm --no-deps vite npm ci
 docker compose --profile frontend run --rm --no-deps vite npm run build
 ```
 
-បន្ទាប់មកបើក POS តាម <http://localhost:8001> ឬ Admin តាម <http://localhost:8001/login/admin>។ បើកែ `APP_PORT` សូមប្រើ port ថ្មីក្នុង URL។
+បន្ទាប់មកបើក POS តាម <http://127.0.0.1:8001> ឬ Admin តាម <http://127.0.0.1:8001/login/admin>។ បើកែ `APP_PORT` សូមប្រើ port ថ្មីក្នុង URL។
 
 សម្រាប់ frontend hot reload អាចបើក Vite service ជំនួសការប្រើ build៖
 
